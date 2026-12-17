@@ -7,7 +7,7 @@
   <title>Natale con gli Amigos — Iscrizione 26.12.26</title>
   <meta
     name="description"
-    content="Iscrizione ufficiale per Natale con gli Amigos — Santo Stefano 26.12.26 dalle 23:59. Solo 100 posti, quota 20 € a persona."
+    content="Iscrizione ufficiale per Natale con gli Amigos — Santo Stefano 26.12.26 dalle 23:59. Solo 100 posti, quota 20 € - 2 drink a persona."
   />
 
   <!-- Anteprima WhatsApp / Instagram -->
@@ -15,7 +15,7 @@
   <meta property="og:title" content="Natale con gli Amigos — 26.12.26" />
   <meta
     property="og:description"
-    content="Santo Stefano dalle 23:59 · Solo 100 posti · Quota 20 € a persona. Prenota il tuo ingresso!"
+    content="Santo Stefano dalle 23:59 · Solo 100 posti · 20 € - 2 drink a persona. Prenota il tuo ingresso!"
   />
   <meta
     property="og:image"
@@ -68,20 +68,26 @@
         <span class="ribbon-sep" aria-hidden="true"></span>
         <span class="ribbon-item"><strong>100</strong> posti</span>
         <span class="ribbon-sep" aria-hidden="true"></span>
-        <span class="ribbon-item ribbon-price">20 €</span>
-        <button type="button" id="open-poster-btn" class="ribbon-poster-btn" aria-haspopup="dialog">
-          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <path d="m21 15-5-5L5 21" />
-          </svg>
-          Locandina
-        </button>
+        <span class="ribbon-price-pill">20 € - 2 drink</span>
       </div>
     </header>
 
-    <!-- BIGLIETTO / CARD PRINCIPALE -->
-    <section class="ticket-sheet" aria-label="Modulo di iscrizione">
+    <div class="content-grid">
+      <!-- LOCANDINA UFFICIALE SEMPRE VISIBILE -->
+      <figure class="poster-card" aria-label="Locandina ufficiale Natale con gli Amigos">
+        <button type="button" id="open-poster-btn" class="poster-frame-btn" aria-label="Ingrandisci locandina">
+          <img
+            src="assets/locandina.webp"
+            alt="Locandina ufficiale Natale con gli Amigos — Santo Stefano 26.12.26, Reale, Seclì, Janvee, solo 100 posti"
+            class="poster-inline-img"
+            width="960"
+            height="1200"
+          />
+        </button>
+      </figure>
+
+      <!-- BIGLIETTO / CARD PRINCIPALE -->
+      <section class="ticket-sheet" aria-label="Modulo di iscrizione">
       <!-- TOP BAR GIALLO AMIGOS CON STEPPER -->
       <div class="ticket-top-band">
         <nav class="stepper" aria-label="Avanzamento iscrizione">
@@ -138,7 +144,7 @@
           <div class="checkout-footer">
             <div class="total-recap" aria-live="polite">
               <span class="total-meta">
-                <span id="summary-count">1 persona</span> · 20 € cad.
+                <span id="summary-count">1 persona</span> · <strong>20 € - 2 drink</strong> cad.
               </span>
               <strong id="summary-total" class="total-figure">20 €</strong>
             </div>
@@ -329,7 +335,8 @@
           Iscrivi altre persone
         </button>
       </div>
-    </section>
+      </section>
+    </div>
 
     <footer class="page-footer">
       <p>Edizione Speciales · Solo se sei un Amigo stretto</p>

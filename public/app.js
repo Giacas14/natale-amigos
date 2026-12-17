@@ -276,8 +276,10 @@
   function renderStep2() {
     const reg = state.registration;
     const n = reg.participants.length;
+    const drinks = n * 2;
     el.groupBadge.textContent = reg.groupId;
-    el.payCount.textContent = n === 1 ? '1 persona' : `${n} persone`;
+    el.payCount.textContent =
+      n === 1 ? `1 persona · ${drinks} drink` : `${n} persone · ${drinks} drink`;
     el.payTotal.textContent = formatEur(reg.totalEur);
     el.warnTotal.textContent = formatEur(reg.totalEur);
     el.errExpectedTotal.textContent = formatEur(reg.totalEur);

@@ -194,11 +194,6 @@ body {
   font-weight: 800;
 }
 
-.ribbon-price {
-  color: var(--amigos-yellow);
-  font-weight: 800;
-}
-
 .ribbon-sep {
   width: 3px;
   height: 3px;
@@ -206,29 +201,75 @@ body {
   background: rgba(255, 255, 255, 0.38);
 }
 
-.ribbon-poster-btn {
+.ribbon-price-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   background: var(--amigos-yellow);
   color: var(--ink);
-  border: none;
   border-radius: 999px;
-  padding: 5px 11px;
-  font-family: inherit;
-  font-size: 0.78rem;
+  padding: 4px 12px;
+  font-size: 0.8rem;
   font-weight: 800;
-  cursor: pointer;
-  transition: transform 0.14s ease, background 0.14s ease;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-.ribbon-poster-btn:hover {
-  background: #fff35c;
-  transform: translateY(-1px);
+/* ==================== LAYOUT LOCANDINA + BIGLIETTO ==================== */
+.content-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.ribbon-poster-btn:active {
-  transform: scale(0.96);
+.poster-card {
+  margin: 0;
+  background: var(--amigos-yellow);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sheet);
+  padding: 8px;
+  box-shadow: var(--shadow-sheet);
+  overflow: hidden;
+}
+
+.poster-frame-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  background: var(--ink);
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: transform 0.18s ease;
+}
+
+.poster-frame-btn:hover {
+  transform: scale(1.008);
+}
+
+.poster-inline-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (min-width: 920px) {
+  .page-shell {
+    max-width: 980px;
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 410px) minmax(440px, 530px);
+    justify-content: center;
+    align-items: start;
+    gap: 28px;
+  }
+
+  .poster-card {
+    position: sticky;
+    top: 22px;
+  }
 }
 
 /* ==================== TICKET SHEET ==================== */
