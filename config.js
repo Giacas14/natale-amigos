@@ -8,5 +8,5 @@ window.APP_CONFIG = {
     'https://script.google.com/macros/s/AKfycbzCz9VCNKJvy6RMQe7V-PBIWzvS5v0dW1H4QNL9YvFIh6bKTk1V4mDsDPd34nsEE8q2/exec',
   ticketPriceEur: 20,
   maxParticipants: 10,
-  whatsappNumber: '393348369090',
+  whatsappNumber: '393316505619',
 };
