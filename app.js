@@ -244,7 +244,8 @@
     el.summaryTotal.textContent = `${n * cfg.ticketPriceEur} €`;
   }
 
-  function showStep(stepNumber) {
+  function showStep(stepNumber, options) {
+    const opts = options || {};
     state.step = stepNumber;
     saveState();
 
@@ -268,7 +269,15 @@
       renderStep3();
     }
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!opts.skipScroll) {
+      const sheet = document.querySelector('.ticket-sheet');
+      if (sheet) {
+        const rect = sheet.getBoundingClientRect();
+        if (rect.top < 0 || rect.top > window.innerHeight * 0.45) {
+          sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
   }
 
   function renderStep2() {
@@ -533,10 +542,10 @@
   loadState();
   renderParticipants();
   if (state.step === 2 && state.registration) {
-    showStep(2);
+    showStep(2, { skipScroll: true });
   } else if (state.step === 3 && state.registration) {
-    showStep(3);
+    showStep(3, { skipScroll: true });
   } else {
-    showStep(1);
+    showStep(1, { skipScroll: true });
   }
 })();
