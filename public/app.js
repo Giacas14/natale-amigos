@@ -291,10 +291,13 @@
     el.errExpectedTotal.textContent = formatEur(reg.totalEur);
     el.paypalBtnAmount.textContent = `${reg.totalEur} €`;
     el.causaleText.textContent = reg.suggestedCausale;
-    const canonicalPayPalUrl = String(reg.paypalUrl || '').replace(
-      /^https?:\/\/(?:www\.)?paypal\.me\//i,
-      'https://www.paypal.com/paypalme/'
-    );
+    const accountHandle =
+      String(reg.paypalAccount || '').trim() ||
+      String(reg.paypalUrl || '')
+        .replace(/^https?:\/\/(?:www\.)?(?:paypal\.me|paypal\.com\/paypalme)\//i, '')
+        .split(/[/?#]/)[0] ||
+      'FactotumFriends';
+    const paypalMeUrl = `https://paypal.me/${accountHandle}`;
     const ua = navigator.userAgent || '';
     const isAndroid = /Android/i.test(ua);
     const isIOS =
@@ -303,22 +306,21 @@
     const isAndroidWebView =
       /\bwv\b|FBAN|FBAV|Instagram|TikTok|BytedanceWebview|Twitter|Snapchat|Line\//i.test(ua);
 
-    if (isAndroid && !isAndroidWebView && canonicalPayPalUrl.startsWith('https://')) {
-      const hostAndPath = canonicalPayPalUrl.replace(/^https:\/\//i, '');
+    if (isAndroid && !isAndroidWebView) {
       el.paypalLinkBtn.removeAttribute('target');
       el.paypalLinkBtn.removeAttribute('rel');
       el.paypalLinkBtn.href =
-        `intent://${hostAndPath}#Intent;scheme=https;` +
+        `intent://paypal.me/${accountHandle}#Intent;scheme=https;` +
         `package=com.paypal.android.p2pmobile;` +
-        `S.browser_fallback_url=${encodeURIComponent(canonicalPayPalUrl)};end`;
+        `S.browser_fallback_url=${encodeURIComponent(paypalMeUrl)};end`;
     } else if (isIOS || isAndroid) {
       el.paypalLinkBtn.removeAttribute('target');
       el.paypalLinkBtn.removeAttribute('rel');
-      el.paypalLinkBtn.href = canonicalPayPalUrl;
+      el.paypalLinkBtn.href = paypalMeUrl;
     } else {
       el.paypalLinkBtn.setAttribute('target', '_blank');
       el.paypalLinkBtn.setAttribute('rel', 'noopener noreferrer');
-      el.paypalLinkBtn.href = canonicalPayPalUrl;
+      el.paypalLinkBtn.href = paypalMeUrl;
     }
 
     el.payParticipantsList.innerHTML = '';
