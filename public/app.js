@@ -45,8 +45,6 @@
     warnTotal: document.getElementById('warn-total'),
     paypalLinkBtn: document.getElementById('paypal-link-btn'),
     paypalBtnAmount: document.getElementById('paypal-btn-amount'),
-    paypalHandleText: document.getElementById('paypal-handle-text'),
-    copyHandleBtn: document.getElementById('copy-handle-btn'),
     verifyBtn: document.getElementById('verify-btn'),
     verifyProgress: document.getElementById('verify-progress'),
     verifyProgressText: document.getElementById('verify-progress-text'),
@@ -297,9 +295,30 @@
       /^https?:\/\/(?:www\.)?paypal\.me\//i,
       'https://www.paypal.com/paypalme/'
     );
-    el.paypalLinkBtn.href = canonicalPayPalUrl;
-    if (el.paypalHandleText) {
-      el.paypalHandleText.textContent = `@${reg.paypalAccount || 'FactotumFriends'}`;
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS =
+      /iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroidWebView =
+      /\bwv\b|FBAN|FBAV|Instagram|TikTok|BytedanceWebview|Twitter|Snapchat|Line\//i.test(ua);
+
+    if (isAndroid && !isAndroidWebView && canonicalPayPalUrl.startsWith('https://')) {
+      const hostAndPath = canonicalPayPalUrl.replace(/^https:\/\//i, '');
+      el.paypalLinkBtn.removeAttribute('target');
+      el.paypalLinkBtn.removeAttribute('rel');
+      el.paypalLinkBtn.href =
+        `intent://${hostAndPath}#Intent;scheme=https;` +
+        `package=com.paypal.android.p2pmobile;` +
+        `S.browser_fallback_url=${encodeURIComponent(canonicalPayPalUrl)};end`;
+    } else if (isIOS || isAndroid) {
+      el.paypalLinkBtn.removeAttribute('target');
+      el.paypalLinkBtn.removeAttribute('rel');
+      el.paypalLinkBtn.href = canonicalPayPalUrl;
+    } else {
+      el.paypalLinkBtn.setAttribute('target', '_blank');
+      el.paypalLinkBtn.setAttribute('rel', 'noopener noreferrer');
+      el.paypalLinkBtn.href = canonicalPayPalUrl;
     }
 
     el.payParticipantsList.innerHTML = '';
@@ -517,29 +536,6 @@
       el.copyCausaleLabel.textContent = 'Copia';
     }, 2000);
   });
-
-  if (el.copyHandleBtn) {
-    el.copyHandleBtn.addEventListener('click', async () => {
-      if (!state.registration) return;
-      const handle = `@${state.registration.paypalAccount || 'FactotumFriends'}`;
-      try {
-        await navigator.clipboard.writeText(handle);
-      } catch (_) {
-        const tmp = document.createElement('textarea');
-        tmp.value = handle;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        document.body.removeChild(tmp);
-      }
-      el.copyHandleBtn.classList.add('copied');
-      el.copyHandleBtn.textContent = 'Copiato!';
-      setTimeout(() => {
-        el.copyHandleBtn.classList.remove('copied');
-        el.copyHandleBtn.textContent = 'Copia';
-      }, 2000);
-    });
-  }
 
   el.verifyBtn.addEventListener('click', runVerificationWithAutoRetry);
   el.retryVerifyBtn.addEventListener('click', runVerificationWithAutoRetry);

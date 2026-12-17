@@ -961,46 +961,6 @@ body {
   gap: 12px;
 }
 
-.paypal-manual-hint {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  background: var(--paper);
-  border: 1px dashed #c8c3b5;
-  border-radius: var(--radius-sm);
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-}
-
-.paypal-manual-hint strong {
-  color: var(--ink);
-}
-
-.btn-copy-mini {
-  flex-shrink: 0;
-  padding: 5px 10px;
-  border-radius: 7px;
-  border: 1.5px solid var(--ink);
-  background: #fff;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 0.76rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease;
-}
-
-.btn-copy-mini:hover {
-  background: var(--amigos-yellow-soft);
-}
-
-.btn-copy-mini.copied {
-  background: var(--pine);
-  color: var(--amigos-yellow);
-}
-
 /* ==================== PROGRESSO VERIFICA ==================== */
 .progress-panel {
   margin-top: 14px;
