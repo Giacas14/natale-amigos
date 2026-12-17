@@ -309,3 +309,112 @@ Nota: Mario Rossi
   const res = verifyGroupAgainstEmails(participants, emails, DEFAULT_OPTS);
   assert.equal(res.status, 'NOT_FOUND');
 });
+
+test('Email reale PayPal Italia da assistenza@paypal.it ("Hai ricevuto denaro") su 2 righe', () => {
+  const participants = [{ nome: 'Mario', cognome: 'Rossi', email: 'mario@test.it' }];
+  const emails = [
+    {
+      messageId: 'msg-real-it-1',
+      from: '"assistenza@paypal.it" <assistenza@paypal.it>',
+      to: 'Factotum Friends',
+      subject: 'Hai ricevuto denaro',
+      body: `
+Ciao Factotum Friends
+
+Mario Rossi ti ha inviato 20,00 € EUR
+
+Dettagli transazione
+
+Codice transazione
+4AB12345CD678901E
+Data transazione
+17 dicembre 2026
+
+Importo ricevuto
+20,00 € EUR
+
+Messaggio da Mario Rossi
+Mario Rossi
+
+Non vedi l'importo nel tuo saldo PayPal?
+Non preoccuparti, a volte sono necessari alcuni minuti.
+
+Vedi dettagli
+
+Come è stata la tua esperienza con PayPal?
+Lascia una recensione su Trustpilot >
+
+Aiuto e contatti | Sicurezza | App
+`,
+    },
+  ];
+
+  const res = verifyGroupAgainstEmails(participants, emails, DEFAULT_OPTS);
+  assert.equal(res.status, 'CONFIRMED');
+  assert.equal(res.match.accountId, 'FactotumFriends');
+  assert.equal(res.match.transactionId, '4AB12345CD678901E');
+  assert.equal(res.match.netAmount, 20);
+  assert.equal(res.match.causale, 'Mario Rossi');
+});
+
+test('Email reale PayPal Italia: tabella su singola riga con spazi/tab estrae solo la causale, mai il mittente', () => {
+  const body = `
+Ciao Amigos Party
+
+Mario Rossi ti ha inviato 20,00 € EUR
+
+Dettagli transazione
+Codice transazione  9CD87654EF123456G
+Importo ricevuto    20,00 € EUR
+Messaggio da Mario Rossi    Giulia Bianchi
+Non vedi l'importo nel tuo saldo PayPal?
+Non preoccuparti, a volte sono necessari alcuni minuti.
+Vedi dettagli
+`;
+
+  assert.equal(extractCausaleOnly(body), 'Giulia Bianchi');
+
+  const email = {
+    messageId: 'msg-real-it-row',
+    from: '"assistenza@paypal.it" <assistenza@paypal.it>',
+    to: 'Amigos Party',
+    subject: 'Hai ricevuto denaro',
+    body,
+  };
+
+  const resSenderOnly = verifyGroupAgainstEmails(
+    [{ nome: 'Mario', cognome: 'Rossi', email: 'm@test.it' }],
+    [email],
+    DEFAULT_OPTS
+  );
+  assert.equal(resSenderOnly.status, 'NOT_FOUND');
+
+  const resCausale = verifyGroupAgainstEmails(
+    [{ nome: 'Giulia', cognome: 'Bianchi', email: 'g@test.it' }],
+    [email],
+    DEFAULT_OPTS
+  );
+  assert.equal(resCausale.status, 'CONFIRMED');
+  assert.equal(resCausale.match.accountId, 'AmigosParty');
+  assert.equal(resCausale.match.causale, 'Giulia Bianchi');
+});
+
+test('Email reale PayPal Italia INVIATA da assistenza@paypal.it ("Hai inviato un pagamento") viene scartata', () => {
+  const participants = [{ nome: 'Mario', cognome: 'Rossi', email: 'mario@test.it' }];
+  const emails = [
+    {
+      messageId: 'msg-real-it-out',
+      from: '"assistenza@paypal.it" <assistenza@paypal.it>',
+      subject: 'Hai inviato un pagamento',
+      body: `
+Ciao Mario Rossi
+Hai inviato un pagamento di 20,00 € EUR a Factotum Friends
+Messaggio a Factotum Friends
+Mario Rossi
+`,
+    },
+  ];
+
+  const res = verifyGroupAgainstEmails(participants, emails, DEFAULT_OPTS);
+  assert.equal(res.status, 'NOT_FOUND');
+});

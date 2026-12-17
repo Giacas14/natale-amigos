@@ -35,10 +35,15 @@ const CONFIG = {
 };
 
 const OFFICIAL_PAYPAL_SENDERS = [
+  'assistenza@paypal.it',
   'service@paypal.it',
   'service@paypal.com',
+  'service@intl.paypal.com',
+  'assistenza@intl.paypal.com',
   'paypal@mail.paypal.it',
   'paypal@mail.paypal.com',
+  'paypal@paypal.it',
+  'paypal@paypal.com',
 ];
 
 // Indici colonne (0-based) del foglio "Iscritti":
@@ -433,8 +438,14 @@ function fetchRecentPayPalEmails() {
     for (var m = 0; m < messages.length; m++) {
       var msg = messages[m];
       var plain = msg.getPlainBody();
+      var htmlPlain = htmlToPlainText(msg.getBody());
       if (!plain || !plain.trim()) {
-        plain = htmlToPlainText(msg.getBody());
+        plain = htmlPlain;
+      } else if (
+        !extractCausaleOnly(stripEmailFooter(plain)) &&
+        extractCausaleOnly(stripEmailFooter(htmlPlain))
+      ) {
+        plain = htmlPlain;
       }
       emails.push({
         messageId: msg.getId(),
@@ -470,14 +481,28 @@ function htmlToPlainText(html) {
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(?:p|div|tr|li|h[1-6])>/gi, '\n')
+    .replace(/<\/(?:p|div|tr|td|th|li|h[1-6])>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&euro;/gi, '€')
     .replace(/&amp;/gi, '&')
     .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
+    .replace(/&apos;|&#39;|&rsquo;|&lsquo;/gi, "'")
+    .replace(/&ldquo;|&rdquo;/gi, '"')
+    .replace(/&agrave;/gi, 'à')
+    .replace(/&egrave;/gi, 'è')
+    .replace(/&eacute;/gi, 'é')
+    .replace(/&igrave;/gi, 'ì')
+    .replace(/&ograve;/gi, 'ò')
+    .replace(/&ugrave;/gi, 'ù')
+    .replace(/&#(\d+);/g, function (_, dec) {
+      return String.fromCharCode(parseInt(dec, 10));
+    })
+    .replace(/&#x([0-9a-f]+);/gi, function (_, hex) {
+      return String.fromCharCode(parseInt(hex, 16));
+    })
     .replace(/[ \t]+/g, ' ')
+    .replace(/[ \t]*\n[ \t]*/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
@@ -522,8 +547,8 @@ function stripEmailFooter(body) {
     /^\s*please do not reply to this email/im,
     /^\s*paypal \(europe\)/im,
     /^\s*copyright\s*©/im,
-    /^\s*aiuto e contatti\s*\|/im,
-    /^\s*help & contact\s*\|/im,
+    /^\s*aiuto e contatti(?:\s*\||$)/im,
+    /^\s*help\s*(?:&|and)\s*contact(?:\s*\||$)/im,
     /^\s*questo messaggio [eè] stato inviato/im,
   ];
   var cutIndex = text.length;
@@ -551,6 +576,7 @@ function isTrustedPayPalEmail(email, allowedForwarders) {
   if (cleanForwarders.indexOf(fromAddr) !== -1) {
     var fullText = ((email.subject || '') + '\n' + (email.body || '')).toLowerCase();
     if (
+      fullText.indexOf('assistenza@paypal.it') !== -1 ||
       fullText.indexOf('service@paypal.it') !== -1 ||
       fullText.indexOf('service@paypal.com') !== -1 ||
       fullText.indexOf('paypal') !== -1
@@ -565,14 +591,14 @@ function isTrustedPayPalEmail(email, allowedForwarders) {
 function isIncomingPaymentEmail(subject, bodyNoFooter) {
   var combined = (subject || '') + '\n' + (bodyNoFooter || '');
   var outgoingOrOtherPatterns = [
-    /\bhai inviato\s+(?:un pagamento|€|\d)/i,
-    /\byou sent\s+(?:a payment|€|\d)/i,
+    /\bhai inviato\s+(?:un pagamento|denaro|€|\d)/i,
+    /\byou sent\s+(?:a payment|money|€|\d)/i,
     /\brichiesta di denaro\b/i,
     /\bti ha richiesto\b/i,
     /\brequested money\b/i,
     /\bhai inviato una richiesta\b/i,
-    /\brimborso\b/i,
-    /\brefund\b/i,
+    /\b(?:hai ricevuto un rimborso|rimborso completato|rimborso inviato|ti ha rimborsato|hai emesso un rimborso)\b/i,
+    /\b(?:refund received|refunded you|issued a refund|payment refunded)\b/i,
     /\bpagamento annullato\b/i,
     /\bpayment cancelled\b/i,
   ];
@@ -582,6 +608,7 @@ function isIncomingPaymentEmail(subject, bodyNoFooter) {
 
   var incomingPatterns = [
     /\bti ha inviato\b/i,
+    /\bhai ricevuto denaro\b/i,
     /\bhai ricevuto un pagamento\b/i,
     /\bhai ricevuto\s+(?:€|eur|\d)/i,
     /\bpagamento ricevuto\b/i,
@@ -617,7 +644,7 @@ function extractLabeledEurAmount(text, labelRegex) {
   var pattern = new RegExp(
     '(?:' +
       labelRegex.source +
-      ')\\s*[:\\-]?\\s*(?:[\\n\\r]\\s*)?([+-]?\\s*(?:(?:€|EUR)\\s*\\d+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?\\s*(?:€|EUR)))',
+      ')\\s*[:\\-]?\\s*(?:[\\n\\r]+\\s*)?([+-]?\\s*(?:(?:€|EUR)\\s*\\d+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?\\s*(?:€|EUR)))',
     'i'
   );
   var match = text.match(pattern);
@@ -646,7 +673,7 @@ function extractHeadlineEurAmount(subject, bodyNoFooter) {
 
 function extractTransactionId(text) {
   var m = text.match(
-    /(?:ID\s+transazione|Codice\s+transazione|Transaction\s+ID|Numero\s+transazione)\s*[:#]?\s*(?:[\n\r]\s*)?([A-Z0-9]{10,25})/i
+    /(?:ID\s+transazione|Codice\s+transazione|Transaction\s+ID|Numero\s+transazione)\s*[:#]?\s*(?:[\n\r]+\s*)?([A-Z0-9]{10,25})/i
   );
   return m ? m[1].toUpperCase() : '';
 }
@@ -656,7 +683,7 @@ function extractCausaleOnly(bodyNoFooter) {
   var text = String(bodyNoFooter).replace(/\r\n/g, '\n');
 
   var stopLineRegex =
-    /^(?:dettagli della transazione|dettagli del pagamento|transaction details|payment details|id\s+transazione|codice\s+transazione|transaction\s+id|importo\s+ricevuto|importo\s+inviato|importo\s+netto|amount\s+received|totale|total|tariffa|commissione|fee|data\s+transazione|date|inviato\s+da|sent\s+by|mittente|visualizza|accedi|vai\s+al\s+tuo\s+conto|gestisci|ricevi\s+denaro|denaro\s+ricevuto|indirizzo\s+di\s+spedizione|shipping\s+address|-{3,}|_{3,})/i;
+    /^(?:dettagli della transazione|dettagli del pagamento|dettagli transazione|transaction details|payment details|id\s+transazione|codice\s+transazione|transaction\s+id|importo\s+ricevuto|importo\s+inviato|importo\s+netto|amount\s+received|totale|total|tariffa|commissione|fee|data\s+transazione|date|inviato\s+da|sent\s+by|mittente|visualizza|vedi\s+dettagli|view\s+details|accedi|vai\s+al\s+tuo\s+conto|gestisci|ricevi\s+denaro|denaro\s+ricevuto|indirizzo\s+di\s+spedizione|shipping\s+address|non\s+vedi|non\s+preoccuparti|don't\s+see|come\s+[eè]\s+stata|lascia\s+una\s+recensione|aiuto\s+e\s+contatti|-{3,}|_{3,})/i;
 
   var headerWithSenderRegex =
     /^[ \t]*(?:nota\s+(?:da|di)|messaggio\s+(?:da|di)|note\s+from|message\s+from)\b[^\n]*$/im;
@@ -673,6 +700,12 @@ function extractCausaleOnly(bodyNoFooter) {
     var colonIdx = senderMatch[0].indexOf(':');
     if (colonIdx !== -1) {
       firstLineValue = senderMatch[0].slice(colonIdx + 1).trim();
+    } else {
+      // Gestisce layout tabella PayPal su singola riga: "Messaggio da X\tCausale" o "Messaggio da X   Causale"
+      var tabOrGapMatch = senderMatch[0].match(/(?:\t|[ ]{2,})(\S.*)$/);
+      if (tabOrGapMatch) {
+        firstLineValue = tabOrGapMatch[1].trim();
+      }
     }
   } else if (labelMatch) {
     startIdx = labelMatch.index + labelMatch[0].length;
@@ -719,8 +752,12 @@ function detectPayPalAccount(email, accountEmails) {
 
   if (email1 && haystack.indexOf(email1) !== -1) return CONFIG.ACCOUNT_1_ID;
   if (email2 && haystack.indexOf(email2) !== -1) return CONFIG.ACCOUNT_2_ID;
-  if (haystack.indexOf('factotumfriends') !== -1) return CONFIG.ACCOUNT_1_ID;
-  if (haystack.indexOf('amigosparty') !== -1) return CONFIG.ACCOUNT_2_ID;
+  if (haystack.indexOf('factotumfriends') !== -1 || haystack.indexOf('factotum friends') !== -1) {
+    return CONFIG.ACCOUNT_1_ID;
+  }
+  if (haystack.indexOf('amigosparty') !== -1 || haystack.indexOf('amigos party') !== -1) {
+    return CONFIG.ACCOUNT_2_ID;
+  }
   return '';
 }
 
