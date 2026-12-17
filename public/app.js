@@ -7,7 +7,7 @@
       appsScriptUrl: '',
       ticketPriceEur: 20,
       maxParticipants: 10,
-      whatsappNumber: '393348369090',
+      whatsappNumber: '393316505619',
     },
     window.APP_CONFIG || {}
   );
