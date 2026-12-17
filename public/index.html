@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natale Amigos — Iscrizione Festa</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <p class="eyebrow">Festa Natale Amigos</p>
+      <h1>Iscrizione alla Festa</h1>
+      <p class="subtitle">Quota di partecipazione: <strong>20 € a persona</strong></p>
+    </header>
+
+    <nav class="stepper" aria-label="Avanzamento iscrizione">
+      <div class="step active" id="stepper-1">
+        <span class="step-num">1</span>
+        <span class="step-label">Dati</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="stepper-2">
+        <span class="step-num">2</span>
+        <span class="step-label">Pagamento</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="stepper-3">
+        <span class="step-num">3</span>
+        <span class="step-label">Conferma</span>
+      </div>
+    </nav>
+
+    <!-- STEP 1: DATI PARTECIPANTI -->
+    <section id="view-step-1" class="card">
+      <h2>Chi partecipa?</h2>
+      <p class="helper-text">
+        Inserisci i dati di chi vuole iscriversi. Puoi aggiungere più persone e pagare in un'unica volta.
+      </p>
+
+      <form id="registration-form" novalidate>
+        <div id="participants-list" class="participants-list"></div>
+
+        <button type="button" id="add-participant-btn" class="btn btn-secondary btn-full">
+          + Aggiungi un'altra persona
+        </button>
+
+        <div class="summary-bar" aria-live="polite">
+          <div>
+            <span id="summary-count">1 persona</span>
+            <span class="dot">·</span>
+            <span>20 € cad.</span>
+          </div>
+          <strong id="summary-total">20 €</strong>
+        </div>
+
+        <div id="step1-error" class="alert alert-error hidden" role="alert"></div>
+
+        <button type="submit" id="continue-btn" class="btn btn-primary btn-full">
+          Procedi al pagamento
+        </button>
+      </form>
+    </section>
+
+    <!-- STEP 2: PAGAMENTO PAYPAL E VERIFICA -->
+    <section id="view-step-2" class="card hidden">
+      <div class="step2-header">
+        <h2>Completa il pagamento</h2>
+        <span class="badge" id="group-badge">GRP-0000</span>
+      </div>
+
+      <div class="payment-summary">
+        <div class="payment-row">
+          <span>Partecipanti</span>
+          <strong id="pay-count">1 persona</strong>
+        </div>
+        <div class="payment-row total-row">
+          <span>Totale esatto da inviare</span>
+          <strong id="pay-total">20,00 €</strong>
+        </div>
+        <ul id="pay-participants-list" class="mini-list"></ul>
+      </div>
+
+      <div class="instruction-box">
+        <h3>1. Copia la causale (obbligatoria)</h3>
+        <p class="helper-text">
+          La verifica controlla <strong>solo i nomi scritti nella nota/causale PayPal</strong>. Copiala qui e incollala nella nota prima di inviare il pagamento:
+        </p>
+        <div class="causale-row">
+          <code id="causale-text" class="causale-code"></code>
+          <button type="button" id="copy-causale-btn" class="btn btn-outline">
+            Copia causale
+          </button>
+        </div>
+      </div>
+
+      <div class="alert alert-warning" role="note">
+        <strong>Importante — Seleziona "Amici e Familiari":</strong>
+        invia esattamente <strong id="warn-total">20,00 €</strong> come <strong>Amici e Familiari</strong> (senza commissioni). I pagamenti inviati come <em>"Beni e Servizi"</em> vengono rifiutati automaticamente.
+      </div>
+
+      <div class="actions-stack">
+        <a
+          id="paypal-link-btn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-paypal btn-full"
+        >
+          2. Paga <span id="paypal-btn-amount">20 €</span> con PayPal
+        </a>
+
+        <button type="button" id="verify-btn" class="btn btn-success btn-full">
+          3. Ho pagato — Verifica iscrizione
+        </button>
+      </div>
+
+      <div id="verify-progress" class="progress-box hidden" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="verify-progress-text">Verifica pagamento in corso...</span>
+      </div>
+
+      <!-- ERRORE SPECIFICO: BENI E SERVIZI -->
+      <div id="error-fees" class="alert alert-error hidden" role="alert">
+        <strong>Pagamento rifiutato: selezionato "Beni e Servizi"</strong>
+        <p id="error-fees-detail">
+          Abbiamo rilevato il pagamento, ma è stato inviato come "Beni e Servizi" con commissioni PayPal invece di "Amici e Familiari". Per questo l'iscrizione non può essere confermata automaticamente.
+        </p>
+        <p>Contatta la nostra assistenza su WhatsApp per risolvere subito:</p>
+        <div class="error-actions">
+          <a id="whatsapp-fees-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full">
+            Contatta assistenza su WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <!-- ERRORE GENERICO: PAGAMENTO NON TROVATO -->
+      <div id="error-not-found" class="alert alert-error hidden" role="alert">
+        <strong>Il pagamento non risulta completato</strong>
+        <p>
+          Non abbiamo ancora trovato un pagamento valido da <strong id="err-expected-total">20,00 €</strong> con tutti i nomi nella causale.
+          Se hai appena pagato attendi 30 secondi e clicca <em>Riprova verifica</em>; se sei sicuro di aver pagato correttamente contatta pure la nostra assistenza:
+        </p>
+        <div class="error-actions">
+          <button type="button" id="retry-verify-btn" class="btn btn-outline btn-full">
+            Riprova verifica
+          </button>
+          <a id="whatsapp-help-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full">
+            Contatta assistenza su WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <button type="button" id="back-to-step1-btn" class="btn btn-link">
+        ← Modifica i dati dei partecipanti
+      </button>
+    </section>
+
+    <!-- STEP 3: CONFERMA -->
+    <section id="view-step-3" class="card hidden">
+      <div class="success-icon" aria-hidden="true">✓</div>
+      <h2 class="center">Iscrizione completata!</h2>
+      <p class="center helper-text">
+        Il pagamento di <strong id="confirmed-total">20,00 €</strong> è stato verificato con successo. Ci vediamo alla festa!
+      </p>
+
+      <div class="payment-summary">
+        <div class="payment-row">
+          <span>Codice gruppo</span>
+          <strong id="confirmed-group-id">GRP-0000</strong>
+        </div>
+        <div class="payment-row">
+          <span>Partecipanti confermati</span>
+          <strong id="confirmed-count">1</strong>
+        </div>
+        <ul id="confirmed-list" class="mini-list"></ul>
+      </div>
+
+      <button type="button" id="new-registration-btn" class="btn btn-secondary btn-full">
+        Nuova iscrizione
+      </button>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
