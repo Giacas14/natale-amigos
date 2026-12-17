@@ -30,7 +30,7 @@ const CONFIG = {
   ACCOUNT_1_EMAIL: '', // <-- ES: 'email.factotum@gmail.com'
 
   ACCOUNT_2_ID: 'AmigosParty',
-  ACCOUNT_2_BASE_URL: 'https://www.paypal.me/AmigosParty',
+  ACCOUNT_2_BASE_URL: 'https://www.paypal.com/paypalme/AmigosParty',
   ACCOUNT_2_EMAIL: '', // <-- ES: 'email.amigos@gmail.com'
 };
 

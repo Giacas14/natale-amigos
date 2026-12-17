@@ -124,7 +124,7 @@ Tariffa: €0,00 EUR
     ).json();
     assert.equal(reg2.ok, true);
     assert.equal(reg2.paypalAccount, 'AmigosParty');
-    assert.equal(reg2.paypalUrl, 'https://www.paypal.me/AmigosParty/20EUR');
+    assert.equal(reg2.paypalUrl, 'https://www.paypal.com/paypalme/AmigosParty/20EUR');
 
     // 7. Re-iscrizione con email già confermata bloccata (409 - Mail già utilizzata)
     const dupRes = await fetch(`${baseUrl}/api/register`, {

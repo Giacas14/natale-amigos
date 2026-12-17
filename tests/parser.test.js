@@ -31,7 +31,7 @@ test('buildSuggestedCausale e buildPayPalUrl con più persone', () => {
   );
   assert.equal(
     buildPayPalUrl('AmigosParty', 2),
-    'https://www.paypal.me/AmigosParty/40EUR'
+    'https://www.paypal.com/paypalme/AmigosParty/40EUR'
   );
 });
 
