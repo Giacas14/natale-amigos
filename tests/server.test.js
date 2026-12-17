@@ -48,16 +48,25 @@ test('Flusso completo API: registrazione multi-persona, rotazione, verifica fall
     assert.equal(reg1.totalEur, 40);
     assert.equal(reg1.suggestedCausale, 'Mario Rossi, Giulia Bianchi');
     assert.equal(reg1.paypalUrl, 'https://www.paypal.com/paypalme/FactotumFriends/40EUR');
+    // Nessuna riga salvata prima del pagamento confermato!
+    assert.equal(mockState.groups.size, 0);
+
+    const verifyPayload1 = {
+      groupId: reg1.groupId,
+      participants: reg1.participants,
+      paypalAccount: reg1.paypalAccount,
+    };
 
     // 3. Verifica prima del pagamento -> NOT_FOUND
     const ver1 = await (
       await fetch(`${baseUrl}/api/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ groupId: reg1.groupId }),
+        body: JSON.stringify(verifyPayload1),
       })
     ).json();
     assert.equal(ver1.status, 'NOT_FOUND');
+    assert.equal(mockState.groups.size, 0);
 
     // 4. Arriva email Beni e Servizi con commissioni -> FEES_NOT_ALLOWED
     mockState.inbox.push({
@@ -80,12 +89,13 @@ Importo netto: €38,29 EUR
       await fetch(`${baseUrl}/api/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ groupId: reg1.groupId }),
+        body: JSON.stringify(verifyPayload1),
       })
     ).json();
     assert.equal(verFee.status, 'FEES_NOT_ALLOWED');
+    assert.equal(mockState.groups.size, 0);
 
-    // 5. Arriva email corretta Amici e Familiari 40 EUR -> CONFIRMED
+    // 5. Arriva email corretta Amici e Familiari 40 EUR -> CONFIRMED e salvato!
     mockState.inbox.push({
       messageId: 'msg-ok-1',
       from: 'service@paypal.it',
@@ -106,11 +116,12 @@ Tariffa: €0,00 EUR
       await fetch(`${baseUrl}/api/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ groupId: reg1.groupId }),
+        body: JSON.stringify(verifyPayload1),
       })
     ).json();
     assert.equal(verOk.status, 'CONFIRMED');
     assert.equal(verOk.paypalAccount, 'FactotumFriends');
+    assert.equal(mockState.groups.size, 1);
 
     // 6. Seconda registrazione ruota automaticamente su AmigosParty (0 vs 2 confermati)
     const reg2 = await (
@@ -137,18 +148,6 @@ Tariffa: €0,00 EUR
     assert.equal(dupRes.status, 409);
     const dupBody = await dupRes.json();
     assert.match(dupBody.message, /Mail già utilizzata/i);
-
-    // 8. Re-iscrizione con email già presente come IN_ATTESA (Luca) bloccata (409 - Mail già utilizzata)
-    const dupPendingRes = await fetch(`${baseUrl}/api/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        participants: [{ nome: 'Luca', cognome: 'Verdi', email: 'luca@test.it' }],
-      }),
-    });
-    assert.equal(dupPendingRes.status, 409);
-    const dupPendingBody = await dupPendingRes.json();
-    assert.match(dupPendingBody.message, /Mail già utilizzata/i);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

@@ -374,7 +374,11 @@
           el.verifyProgressText.textContent = 'Verifica pagamento in corso...';
         }
 
-        const res = await apiCall('verify', { groupId: state.registration.groupId });
+        const res = await apiCall('verify', {
+          groupId: state.registration.groupId,
+          participants: state.registration.participants,
+          paypalAccount: state.registration.paypalAccount,
+        });
         lastResult = res;
 
         if (res && res.ok && res.status === 'CONFIRMED') {

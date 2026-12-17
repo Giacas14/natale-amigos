@@ -183,37 +183,31 @@ function pickBalancedAccount(rows) {
   var counts = {};
   counts[CONFIG.ACCOUNT_1_ID] = 0;
   counts[CONFIG.ACCOUNT_2_ID] = 0;
-  var lastAssigned = null;
-  var nowMs = Date.now();
-  var thirtyMinMs = 30 * 60 * 1000;
 
   for (var i = 1; i < rows.length; i++) {
     var status = String(rows[i][COL.STATUS] || '');
     var acc = String(rows[i][COL.PAYPAL_ACCOUNT] || '');
-    if (acc === CONFIG.ACCOUNT_1_ID || acc === CONFIG.ACCOUNT_2_ID) {
-      lastAssigned = acc;
-      if (status === 'CONFERMATO') {
-        counts[acc] += 1;
-      } else if (status === 'IN_ATTESA') {
-        var created = rows[i][COL.CREATED_AT];
-        var createdMs = created instanceof Date ? created.getTime() : Date.parse(created);
-        if (createdMs && nowMs - createdMs <= thirtyMinMs) {
-          counts[acc] += 1;
-        }
-      }
+    if (status === 'CONFERMATO' && (acc === CONFIG.ACCOUNT_1_ID || acc === CONFIG.ACCOUNT_2_ID)) {
+      counts[acc] += 1;
     }
   }
 
+  var props = PropertiesService.getScriptProperties();
+  var lastAssigned = props.getProperty('LAST_ASSIGNED_ACCOUNT') || '';
+  var chosen;
+
   if (counts[CONFIG.ACCOUNT_1_ID] < counts[CONFIG.ACCOUNT_2_ID]) {
-    return { id: CONFIG.ACCOUNT_1_ID, baseUrl: CONFIG.ACCOUNT_1_BASE_URL };
+    chosen = { id: CONFIG.ACCOUNT_1_ID, baseUrl: CONFIG.ACCOUNT_1_BASE_URL };
+  } else if (counts[CONFIG.ACCOUNT_2_ID] < counts[CONFIG.ACCOUNT_1_ID]) {
+    chosen = { id: CONFIG.ACCOUNT_2_ID, baseUrl: CONFIG.ACCOUNT_2_BASE_URL };
+  } else if (lastAssigned === CONFIG.ACCOUNT_1_ID) {
+    chosen = { id: CONFIG.ACCOUNT_2_ID, baseUrl: CONFIG.ACCOUNT_2_BASE_URL };
+  } else {
+    chosen = { id: CONFIG.ACCOUNT_1_ID, baseUrl: CONFIG.ACCOUNT_1_BASE_URL };
   }
-  if (counts[CONFIG.ACCOUNT_2_ID] < counts[CONFIG.ACCOUNT_1_ID]) {
-    return { id: CONFIG.ACCOUNT_2_ID, baseUrl: CONFIG.ACCOUNT_2_BASE_URL };
-  }
-  if (lastAssigned === CONFIG.ACCOUNT_1_ID) {
-    return { id: CONFIG.ACCOUNT_2_ID, baseUrl: CONFIG.ACCOUNT_2_BASE_URL };
-  }
-  return { id: CONFIG.ACCOUNT_1_ID, baseUrl: CONFIG.ACCOUNT_1_BASE_URL };
+
+  props.setProperty('LAST_ASSIGNED_ACCOUNT', chosen.id);
+  return chosen;
 }
 
 function buildSuggestedCausale(participants) {
@@ -235,37 +229,23 @@ function handleRegister(payload) {
   }
 
   var participants = check.participants;
-  var previousGroupId = String(payload.previousGroupId || '').trim();
   var sheet = getIscrittiSheet();
   var rows = sheet.getDataRange().getValues();
 
   var existingGroupIds = {};
-  var usedEmails = {};
-  var previousPendingRowIndices = [];
+  var registeredEmails = {};
 
   for (var i = 1; i < rows.length; i++) {
     var gid = String(rows[i][COL.GROUP_ID] || '').trim();
-    var st = String(rows[i][COL.STATUS] || '').trim();
     var em = String(rows[i][COL.EMAIL] || '').trim().toLowerCase();
-
     if (gid) existingGroupIds[gid] = true;
-
-    // Se l'utente sta modificando la propria sessione IN_ATTESA corrente,
-    // sostituisce le sue vecchie righe invece di crearne di duplicate
-    if (previousGroupId && gid === previousGroupId && st === 'IN_ATTESA') {
-      previousPendingRowIndices.push(i + 1);
-      continue;
-    }
-
-    if (em) {
-      usedEmails[em] = true;
-    }
+    if (em) registeredEmails[em] = true;
   }
 
-  // Blocca se una delle email è già stata usata (IN_ATTESA o CONFERMATO)
+  // Blocca se una delle email è già registrata nel foglio Iscritti
   var alreadyUsed = [];
   for (var j = 0; j < participants.length; j++) {
-    if (usedEmails[participants[j].email]) {
+    if (registeredEmails[participants[j].email]) {
       alreadyUsed.push(participants[j].email);
     }
   }
@@ -281,38 +261,12 @@ function handleRegister(payload) {
     };
   }
 
-  // Elimina le vecchie righe IN_ATTESA della sessione corrente (dal basso verso l'alto)
-  for (var d = previousPendingRowIndices.length - 1; d >= 0; d--) {
-    sheet.deleteRow(previousPendingRowIndices[d]);
-  }
-
+  // NON scrive nulla sul foglio: la scrittura avviene solo a pagamento confermato!
   var groupId = generateUniqueGroupId(existingGroupIds);
   var totalEur = participants.length * CONFIG.TICKET_PRICE_EUR;
   var chosenAccount = pickBalancedAccount(rows);
   var paypalUrl = chosenAccount.baseUrl.replace(/\/+$/, '') + '/' + totalEur + 'EUR';
   var causale = buildSuggestedCausale(participants);
-  var nowStr = formatDateRome(new Date());
-
-  var newRows = participants.map(function (p) {
-    return [
-      groupId,
-      'IN_ATTESA',
-      p.nome,
-      p.cognome,
-      p.email,
-      participants.length,
-      totalEur,
-      chosenAccount.id,
-      '',
-      '',
-      '',
-      nowStr,
-      '',
-    ];
-  });
-
-  var startRow = sheet.getLastRow() + 1;
-  sheet.getRange(startRow, 1, newRows.length, 13).setValues(newRows);
 
   return {
     ok: true,
@@ -332,18 +286,25 @@ function handleVerify(payload) {
     return { ok: false, error: 'MISSING_GROUP_ID', message: 'Codice iscrizione mancante.' };
   }
 
+  var check = validateParticipants(payload.participants);
+  if (!check.valid) {
+    return { ok: false, error: 'VALIDATION_ERROR', message: check.message };
+  }
+
+  var participants = check.participants;
+  var assignedAccount = String(payload.paypalAccount || '').trim();
   var sheet = getIscrittiSheet();
   var rows = sheet.getDataRange().getValues();
 
-  var groupRowIndices = []; // 1-based sheet row numbers
-  var participants = [];
-  var allAlreadyConfirmed = true;
   var usedMessageIds = {};
   var usedTransactionIds = {};
-  var assignedAccount = '';
+  var existingByEmail = {};
+  var sameGroupConfirmedCount = 0;
 
   for (var i = 1; i < rows.length; i++) {
-    var rowStatus = String(rows[i][COL.STATUS] || '');
+    var rowGid = String(rows[i][COL.GROUP_ID] || '').trim();
+    var rowStatus = String(rows[i][COL.STATUS] || '').trim();
+    var rowEmail = String(rows[i][COL.EMAIL] || '').trim().toLowerCase();
     var rowMsgId = String(rows[i][COL.MSG_ID] || '').trim();
     var rowTxId = String(rows[i][COL.TX_ID] || '').trim().toUpperCase();
 
@@ -351,26 +312,16 @@ function handleVerify(payload) {
       if (rowMsgId) usedMessageIds[rowMsgId] = true;
       if (rowTxId) usedTransactionIds[rowTxId] = true;
     }
-
-    if (String(rows[i][COL.GROUP_ID] || '').trim() === groupId) {
-      groupRowIndices.push(i + 1);
-      participants.push({
-        nome: String(rows[i][COL.FIRST_NAME] || '').trim(),
-        cognome: String(rows[i][COL.LAST_NAME] || '').trim(),
-        email: String(rows[i][COL.EMAIL] || '').trim(),
-      });
-      assignedAccount = String(rows[i][COL.PAYPAL_ACCOUNT] || '').trim();
-      if (rowStatus !== 'CONFERMATO') {
-        allAlreadyConfirmed = false;
-      }
+    if (rowEmail) {
+      existingByEmail[rowEmail] = rowGid;
+    }
+    if (rowGid === groupId && rowStatus === 'CONFERMATO') {
+      sameGroupConfirmedCount += 1;
     }
   }
 
-  if (groupRowIndices.length === 0) {
-    return { ok: false, error: 'GROUP_NOT_FOUND', message: 'Iscrizione non trovata.' };
-  }
-
-  if (allAlreadyConfirmed) {
+  // Idempotenza: se questo gruppo è già stato confermato, ritorna subito CONFIRMED
+  if (sameGroupConfirmedCount === participants.length) {
     return {
       ok: true,
       status: 'CONFIRMED',
@@ -378,6 +329,25 @@ function handleVerify(payload) {
       groupId: groupId,
       participants: participants,
       totalEur: participants.length * CONFIG.TICKET_PRICE_EUR,
+    };
+  }
+
+  // Evita duplicati se una delle email è stata confermata nel frattempo con altro gruppo
+  var alreadyUsed = [];
+  for (var j = 0; j < participants.length; j++) {
+    var existingGid = existingByEmail[participants[j].email];
+    if (existingGid && existingGid !== groupId) {
+      alreadyUsed.push(participants[j].email);
+    }
+  }
+  if (alreadyUsed.length > 0) {
+    return {
+      ok: false,
+      error: 'EMAIL_ALREADY_USED',
+      message:
+        alreadyUsed.length === 1
+          ? 'Mail già utilizzata: ' + alreadyUsed[0] + '.'
+          : 'Mail già utilizzate: ' + alreadyUsed.join(', ') + '.',
     };
   }
 
@@ -396,25 +366,37 @@ function handleVerify(payload) {
 
   if (result.status === 'CONFIRMED') {
     var match = result.match;
-    var confirmedAt = formatDateRome(new Date());
+    var nowStr = formatDateRome(new Date());
     var finalAccount = match.accountId || assignedAccount || 'PayPal';
+    var totalEur = participants.length * CONFIG.TICKET_PRICE_EUR;
 
-    for (var k = 0; k < groupRowIndices.length; k++) {
-      var r = groupRowIndices[k];
-      sheet.getRange(r, COL.STATUS + 1).setValue('CONFERMATO');
-      sheet.getRange(r, COL.PAYPAL_ACCOUNT + 1).setValue(finalAccount);
-      sheet.getRange(r, COL.CAUSALE + 1).setValue(match.causale);
-      sheet.getRange(r, COL.TX_ID + 1).setValue(match.transactionId);
-      sheet.getRange(r, COL.MSG_ID + 1).setValue(match.messageId);
-      sheet.getRange(r, COL.CONFIRMED_AT + 1).setValue(confirmedAt);
-    }
+    var confirmedRows = participants.map(function (p) {
+      return [
+        groupId,
+        'CONFERMATO',
+        p.nome,
+        p.cognome,
+        p.email,
+        participants.length,
+        totalEur,
+        finalAccount,
+        match.causale,
+        match.transactionId,
+        match.messageId,
+        nowStr,
+        nowStr,
+      ];
+    });
+
+    var startRow = sheet.getLastRow() + 1;
+    sheet.getRange(startRow, 1, confirmedRows.length, 13).setValues(confirmedRows);
 
     return {
       ok: true,
       status: 'CONFIRMED',
       groupId: groupId,
       participants: participants,
-      totalEur: participants.length * CONFIG.TICKET_PRICE_EUR,
+      totalEur: totalEur,
       paypalAccount: finalAccount,
       causale: match.causale,
     };

@@ -152,21 +152,9 @@ function createApp(options = {}) {
       });
     }
 
-    const previousGroupId = String(req.body?.previousGroupId || '').trim();
-
     if (mockMode) {
-      const usedEmails = new Set(mockState.confirmedEmails);
-      for (const [gid, g] of mockState.groups.entries()) {
-        if (previousGroupId && gid === previousGroupId && g.status === 'IN_ATTESA') {
-          continue;
-        }
-        for (const p of g.participants) {
-          usedEmails.add(p.email);
-        }
-      }
-
       const already = check.participants
-        .filter((p) => usedEmails.has(p.email))
+        .filter((p) => mockState.confirmedEmails.has(p.email))
         .map((p) => p.email);
       if (already.length > 0) {
         return res.status(409).json({
@@ -180,29 +168,12 @@ function createApp(options = {}) {
         });
       }
 
-      if (previousGroupId) {
-        const prev = mockState.groups.get(previousGroupId);
-        if (prev && prev.status === 'IN_ATTESA') {
-          mockState.groups.delete(previousGroupId);
-        }
-      }
-
       const groupId = `GRP-${Math.floor(1000 + Math.random() * 9000)}`;
       const account = pickBalancedAccount(mockState.accountCounts, mockState.lastAssignedAccount);
       mockState.lastAssignedAccount = account.id;
       const totalEur = check.participants.length * TICKET_PRICE_EUR;
       const suggestedCausale = buildSuggestedCausale(check.participants);
       const paypalUrl = buildPayPalUrl(account.id, check.participants.length);
-
-      mockState.groups.set(groupId, {
-        groupId,
-        status: 'IN_ATTESA',
-        participants: check.participants,
-        totalEur,
-        paypalAccount: account.id,
-        paypalUrl,
-        suggestedCausale,
-      });
 
       return res.json({
         ok: true,
@@ -228,7 +199,6 @@ function createApp(options = {}) {
       const result = await callAppsScript({
         action: 'register',
         participants: check.participants,
-        previousGroupId,
       });
       const statusCode = result.ok
         ? 200
@@ -255,28 +225,46 @@ function createApp(options = {}) {
       });
     }
 
+    const check = validateParticipants(req.body?.participants);
+    if (!check.valid) {
+      return res.status(400).json({
+        ok: false,
+        error: 'VALIDATION_ERROR',
+        message: check.message,
+      });
+    }
+
+    const assignedAccount = String(req.body?.paypalAccount || '').trim();
+
     if (mockMode) {
-      const group = mockState.groups.get(groupId);
-      if (!group) {
-        return res.status(404).json({
-          ok: false,
-          error: 'GROUP_NOT_FOUND',
-          message: 'Iscrizione non trovata.',
-        });
-      }
-      if (group.status === 'CONFERMATO') {
+      const existing = mockState.groups.get(groupId);
+      if (existing && existing.status === 'CONFERMATO') {
         return res.json({
           ok: true,
           status: 'CONFIRMED',
           alreadyConfirmed: true,
           groupId,
-          participants: group.participants,
-          totalEur: group.totalEur,
-          paypalAccount: group.paypalAccount,
+          participants: existing.participants,
+          totalEur: existing.totalEur,
+          paypalAccount: existing.paypalAccount,
         });
       }
 
-      const result = verifyGroupAgainstEmails(group.participants, mockState.inbox, {
+      const already = check.participants
+        .filter((p) => mockState.confirmedEmails.has(p.email))
+        .map((p) => p.email);
+      if (already.length > 0) {
+        return res.status(409).json({
+          ok: false,
+          error: 'EMAIL_ALREADY_USED',
+          message:
+            already.length === 1
+              ? `Mail già utilizzata: ${already[0]}.`
+              : `Mail già utilizzate: ${already.join(', ')}.`,
+        });
+      }
+
+      const result = verifyGroupAgainstEmails(check.participants, mockState.inbox, {
         usedMessageIds: mockState.usedMessageIds,
         usedTransactionIds: mockState.usedTransactionIds,
         allowedForwarders: mockState.allowedForwarders,
@@ -284,22 +272,28 @@ function createApp(options = {}) {
       });
 
       if (result.status === 'CONFIRMED') {
-        group.status = 'CONFERMATO';
-        const finalAcc = result.match.accountId || group.paypalAccount;
-        group.paypalAccount = finalAcc;
+        const finalAcc = result.match.accountId || assignedAccount || 'PayPal';
+        const totalEur = check.participants.length * TICKET_PRICE_EUR;
+        mockState.groups.set(groupId, {
+          groupId,
+          status: 'CONFERMATO',
+          participants: check.participants,
+          totalEur,
+          paypalAccount: finalAcc,
+        });
         mockState.accountCounts[finalAcc] =
-          (mockState.accountCounts[finalAcc] || 0) + group.participants.length;
+          (mockState.accountCounts[finalAcc] || 0) + check.participants.length;
         if (result.match.messageId) mockState.usedMessageIds.add(result.match.messageId);
         if (result.match.transactionId) mockState.usedTransactionIds.add(result.match.transactionId);
-        for (const p of group.participants) {
+        for (const p of check.participants) {
           mockState.confirmedEmails.add(p.email);
         }
         return res.json({
           ok: true,
           status: 'CONFIRMED',
           groupId,
-          participants: group.participants,
-          totalEur: group.totalEur,
+          participants: check.participants,
+          totalEur,
           paypalAccount: finalAcc,
           causale: result.match.causale,
         });
@@ -329,6 +323,8 @@ function createApp(options = {}) {
       const result = await callAppsScript({
         action: 'verify',
         groupId,
+        participants: check.participants,
+        paypalAccount: assignedAccount,
       });
       return res.status(result.ok ? 200 : 400).json(result);
     } catch (err) {
