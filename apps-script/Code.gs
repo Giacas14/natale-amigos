@@ -190,7 +190,7 @@ function pickBalancedAccount(rows) {
   counts[CONFIG.ACCOUNT_2_ID] = 0;
 
   for (var i = 1; i < rows.length; i++) {
-    var status = String(rows[i][COL.STATUS] || '');
+    var status = String(rows[i][COL.STATUS] || '').trim().toUpperCase();
     var acc = String(rows[i][COL.PAYPAL_ACCOUNT] || '');
     if (status === 'CONFERMATO' && (acc === CONFIG.ACCOUNT_1_ID || acc === CONFIG.ACCOUNT_2_ID)) {
       counts[acc] += 1;
@@ -308,7 +308,7 @@ function handleVerify(payload) {
 
   for (var i = 1; i < rows.length; i++) {
     var rowGid = String(rows[i][COL.GROUP_ID] || '').trim();
-    var rowStatus = String(rows[i][COL.STATUS] || '').trim();
+    var rowStatus = String(rows[i][COL.STATUS] || '').trim().toUpperCase();
     var rowEmail = String(rows[i][COL.EMAIL] || '').trim().toLowerCase();
     var rowMsgId = String(rows[i][COL.MSG_ID] || '').trim();
     var rowTxId = String(rows[i][COL.TX_ID] || '').trim().toUpperCase();
@@ -378,7 +378,7 @@ function handleVerify(payload) {
     var confirmedRows = participants.map(function (p) {
       return [
         groupId,
-        'CONFERMATO',
+        'Confermato',
         p.nome,
         p.cognome,
         p.email,
@@ -395,6 +395,7 @@ function handleVerify(payload) {
 
     var startRow = sheet.getLastRow() + 1;
     sheet.getRange(startRow, 1, confirmedRows.length, 13).setValues(confirmedRows);
+    SpreadsheetApp.flush();
 
     return {
       ok: true,
