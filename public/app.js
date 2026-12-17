@@ -291,10 +291,19 @@
     el.errExpectedTotal.textContent = formatEur(reg.totalEur);
     el.paypalBtnAmount.textContent = `${reg.totalEur} €`;
     el.causaleText.textContent = reg.suggestedCausale;
-    el.paypalLinkBtn.href = String(reg.paypalUrl || '').replace(
+    const canonicalPayPalUrl = String(reg.paypalUrl || '').replace(
       /^https?:\/\/(?:www\.)?paypal\.me\//i,
       'https://www.paypal.com/paypalme/'
     );
+    if (/Android/i.test(navigator.userAgent) && canonicalPayPalUrl.startsWith('https://')) {
+      const hostAndPath = canonicalPayPalUrl.replace(/^https:\/\//i, '');
+      el.paypalLinkBtn.href =
+        `intent://${hostAndPath}#Intent;scheme=https;action=android.intent.action.VIEW;` +
+        `package=com.paypal.android.p2pmobile;` +
+        `S.browser_fallback_url=${encodeURIComponent(canonicalPayPalUrl)};end`;
+    } else {
+      el.paypalLinkBtn.href = canonicalPayPalUrl;
+    }
 
     el.payParticipantsList.innerHTML = '';
     reg.participants.forEach((p) => {
