@@ -457,7 +457,10 @@
     if (labelSpan) labelSpan.textContent = 'Preparazione pagamento...';
 
     try {
-      const res = await apiCall('register', { participants: cleaned });
+      const res = await apiCall('register', {
+        participants: cleaned,
+        previousGroupId: (state.registration && state.registration.groupId) || '',
+      });
       if (!res || !res.ok) {
         showStep1Error((res && res.message) || 'Errore durante la registrazione. Riprova.');
         return;
