@@ -12,14 +12,12 @@
     window.APP_CONFIG || {}
   );
 
-  // Stato locale dell'iscrizione
   let state = {
     step: 1,
     participants: [{ nome: '', cognome: '', email: '' }],
-    registration: null, // { groupId, totalEur, suggestedCausale, paypalAccount, paypalUrl, participants }
+    registration: null,
   };
 
-  // Elementi DOM
   const el = {
     stepper1: document.getElementById('stepper-1'),
     stepper2: document.getElementById('stepper-2'),
@@ -29,6 +27,9 @@
     view3: document.getElementById('view-step-3'),
     form: document.getElementById('registration-form'),
     participantsList: document.getElementById('participants-list'),
+    qtyMinusBtn: document.getElementById('qty-minus-btn'),
+    qtyPlusBtn: document.getElementById('qty-plus-btn'),
+    qtyValue: document.getElementById('qty-value'),
     addParticipantBtn: document.getElementById('add-participant-btn'),
     summaryCount: document.getElementById('summary-count'),
     summaryTotal: document.getElementById('summary-total'),
@@ -41,16 +42,19 @@
     payParticipantsList: document.getElementById('pay-participants-list'),
     causaleText: document.getElementById('causale-text'),
     copyCausaleBtn: document.getElementById('copy-causale-btn'),
+    copyCausaleLabel: document.getElementById('copy-causale-label'),
     warnTotal: document.getElementById('warn-total'),
     paypalLinkBtn: document.getElementById('paypal-link-btn'),
     paypalBtnAmount: document.getElementById('paypal-btn-amount'),
     verifyBtn: document.getElementById('verify-btn'),
     verifyProgress: document.getElementById('verify-progress'),
     verifyProgressText: document.getElementById('verify-progress-text'),
+    verifyProgressBar: document.getElementById('verify-progress-bar'),
     errorFees: document.getElementById('error-fees'),
     errorFeesDetail: document.getElementById('error-fees-detail'),
     whatsappFeesBtn: document.getElementById('whatsapp-fees-btn'),
     errorNotFound: document.getElementById('error-not-found'),
+    errorNotFoundText: document.getElementById('error-not-found-text'),
     errExpectedTotal: document.getElementById('err-expected-total'),
     retryVerifyBtn: document.getElementById('retry-verify-btn'),
     whatsappHelpBtn: document.getElementById('whatsapp-help-btn'),
@@ -61,6 +65,10 @@
     confirmedCount: document.getElementById('confirmed-count'),
     confirmedList: document.getElementById('confirmed-list'),
     newRegistrationBtn: document.getElementById('new-registration-btn'),
+
+    openPosterBtn: document.getElementById('open-poster-btn'),
+    closePosterBtn: document.getElementById('close-poster-btn'),
+    posterModal: document.getElementById('poster-modal'),
   };
 
   function formatEur(amount) {
@@ -71,7 +79,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (_) {
-      // Ignora errori storage (es. navigazione privata restrittiva)
+      // Ignora errori storage
     }
   }
 
@@ -98,7 +106,6 @@
 
   async function apiCall(action, body) {
     if (cfg.appsScriptUrl) {
-      // Chiamata diretta CORS-simple a Google Apps Script (es. da GitHub Pages)
       const resp = await fetch(cfg.appsScriptUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -122,47 +129,64 @@
     const names = reg.participants.map((p) => `${p.nome} ${p.cognome} (${p.email})`).join(', ');
     let text;
     if (reason === 'FEES_NOT_ALLOWED') {
-      text = `Ciao! Ho inviato ${formatEur(reg.totalEur)} su PayPal (${reg.paypalAccount}) per la festa ma ho selezionato "Beni e Servizi" per errore. Codice: ${reg.groupId}. Partecipanti: ${names}`;
+      text = `Ciao! Ho inviato ${formatEur(reg.totalEur)} su PayPal (${reg.paypalAccount}) per Natale con gli Amigos ma ho selezionato "Beni e Servizi" per errore. Codice: ${reg.groupId}. Partecipanti: ${names}`;
     } else {
-      text = `Ciao! Ho pagato ${formatEur(reg.totalEur)} su PayPal (${reg.paypalAccount}) per la festa ma il sistema non ha trovato il pagamento. Codice: ${reg.groupId}. Causale: "${reg.suggestedCausale}". Partecipanti: ${names}`;
+      text = `Ciao! Ho pagato ${formatEur(reg.totalEur)} su PayPal (${reg.paypalAccount}) per Natale con gli Amigos ma il sistema non ha trovato il pagamento. Codice: ${reg.groupId}. Causale: "${reg.suggestedCausale}". Partecipanti: ${names}`;
     }
     return `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(text)}`;
+  }
+
+  function addParticipant() {
+    if (state.participants.length >= cfg.maxParticipants) return;
+    state.participants.push({ nome: '', cognome: '', email: '' });
+    saveState();
+    renderParticipants();
+    const lastIdx = state.participants.length - 1;
+    const firstInput = document.getElementById(`nome-${lastIdx}`);
+    if (firstInput) firstInput.focus();
+  }
+
+  function removeParticipant(idx) {
+    if (state.participants.length <= 1) return;
+    state.participants.splice(idx, 1);
+    saveState();
+    renderParticipants();
   }
 
   function renderParticipants() {
     el.participantsList.innerHTML = '';
 
     state.participants.forEach((p, idx) => {
-      const card = document.createElement('div');
-      card.className = 'participant-card';
+      const block = document.createElement('div');
+      block.className = 'participant-block';
 
-      const header = document.createElement('div');
-      header.className = 'participant-header';
+      const head = document.createElement('div');
+      head.className = 'participant-head';
 
-      const title = document.createElement('span');
-      title.className = 'participant-title';
-      title.textContent = `Persona ${idx + 1}`;
-      header.appendChild(title);
+      const label = document.createElement('div');
+      label.className = 'participant-label';
+      const num = document.createElement('span');
+      num.className = 'participant-num';
+      num.textContent = String(idx + 1).padStart(2, '0');
+      const txt = document.createElement('span');
+      txt.textContent = idx === 0 && state.participants.length === 1 ? 'Partecipante' : `Partecipante ${idx + 1}`;
+      label.appendChild(num);
+      label.appendChild(txt);
+      head.appendChild(label);
 
       if (state.participants.length > 1) {
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
         rmBtn.className = 'remove-btn';
         rmBtn.textContent = 'Rimuovi';
-        rmBtn.addEventListener('click', () => {
-          state.participants.splice(idx, 1);
-          saveState();
-          renderParticipants();
-          updateSummary();
-        });
-        header.appendChild(rmBtn);
+        rmBtn.addEventListener('click', () => removeParticipant(idx));
+        head.appendChild(rmBtn);
       }
 
-      card.appendChild(header);
+      block.appendChild(head);
 
       const grid = document.createElement('div');
       grid.className = 'field-grid';
-
       grid.appendChild(createInputField(`nome-${idx}`, 'Nome', 'text', p.nome, 'Es. Mario', (v) => {
         state.participants[idx].nome = v;
         saveState();
@@ -171,17 +195,18 @@
         state.participants[idx].cognome = v;
         saveState();
       }));
-      card.appendChild(grid);
+      block.appendChild(grid);
 
-      card.appendChild(createInputField(`email-${idx}`, 'Email', 'email', p.email, 'mario.rossi@email.it', (v) => {
-        state.participants[idx].email = v;
-        saveState();
-      }));
+      block.appendChild(
+        createInputField(`email-${idx}`, 'Email', 'email', p.email, 'mario.rossi@email.it', (v) => {
+          state.participants[idx].email = v;
+          saveState();
+        })
+      );
 
-      el.participantsList.appendChild(card);
+      el.participantsList.appendChild(block);
     });
 
-    el.addParticipantBtn.disabled = state.participants.length >= cfg.maxParticipants;
     updateSummary();
   }
 
@@ -200,7 +225,10 @@
     input.placeholder = placeholder;
     input.value = value || '';
     input.autocomplete = type === 'email' ? 'email' : 'off';
-    input.addEventListener('input', (e) => onChange(e.target.value));
+    input.addEventListener('input', (e) => {
+      input.classList.remove('input-invalid');
+      onChange(e.target.value);
+    });
 
     wrapper.appendChild(label);
     wrapper.appendChild(input);
@@ -209,6 +237,11 @@
 
   function updateSummary() {
     const n = state.participants.length;
+    el.qtyValue.textContent = String(n);
+    el.qtyMinusBtn.disabled = n <= 1;
+    el.qtyPlusBtn.disabled = n >= cfg.maxParticipants;
+    el.addParticipantBtn.disabled = n >= cfg.maxParticipants;
+
     el.summaryCount.textContent = n === 1 ? '1 persona' : `${n} persone`;
     el.summaryTotal.textContent = `${n * cfg.ticketPriceEur} €`;
   }
@@ -225,6 +258,10 @@
       const s = idx + 1;
       node.classList.toggle('active', s === stepNumber);
       node.classList.toggle('done', s < stepNumber);
+      const circle = node.querySelector('.step-circle');
+      if (circle) {
+        circle.textContent = s < stepNumber ? '✓' : String(s);
+      }
     });
 
     if (stepNumber === 2 && state.registration) {
@@ -251,7 +288,7 @@
     el.payParticipantsList.innerHTML = '';
     reg.participants.forEach((p) => {
       const li = document.createElement('li');
-      li.textContent = `${p.nome} ${p.cognome} — ${p.email}`;
+      li.textContent = `${p.nome} ${p.cognome}`;
       el.payParticipantsList.appendChild(li);
     });
 
@@ -269,7 +306,12 @@
     el.confirmedList.innerHTML = '';
     reg.participants.forEach((p) => {
       const li = document.createElement('li');
-      li.textContent = `${p.nome} ${p.cognome} (${p.email})`;
+      const strong = document.createElement('strong');
+      strong.textContent = `${p.nome} ${p.cognome}`;
+      const mail = document.createElement('span');
+      mail.textContent = p.email;
+      li.appendChild(strong);
+      li.appendChild(mail);
       el.confirmedList.appendChild(li);
     });
   }
@@ -279,9 +321,16 @@
     el.errorNotFound.classList.add('hidden');
   }
 
-  function showStep1Error(msg) {
+  function showStep1Error(msg, focusInputId) {
     el.step1Error.textContent = msg;
     el.step1Error.classList.remove('hidden');
+    if (focusInputId) {
+      const inp = document.getElementById(focusInputId);
+      if (inp) {
+        inp.classList.add('input-invalid');
+        inp.focus();
+      }
+    }
   }
 
   function clearStep1Error() {
@@ -301,12 +350,13 @@
     el.retryVerifyBtn.disabled = true;
     el.verifyProgress.classList.remove('hidden');
 
-    // 3 tentativi distanziati per assorbire eventuali ritardi di notifica/inoltro
     const delaysMs = [0, 7000, 9000];
+    const progressSteps = ['32%', '68%', '94%'];
     let lastResult = null;
 
     try {
       for (let attempt = 0; attempt < delaysMs.length; attempt += 1) {
+        el.verifyProgressBar.style.width = progressSteps[attempt];
         if (delaysMs[attempt] > 0) {
           el.verifyProgressText.textContent = `Controllo pagamento in corso (tentativo ${attempt + 1}/${delaysMs.length})...`;
           await sleep(delaysMs[attempt]);
@@ -318,6 +368,7 @@
         lastResult = res;
 
         if (res && res.ok && res.status === 'CONFIRMED') {
+          el.verifyProgressBar.style.width = '100%';
           showStep(3);
           return;
         }
@@ -327,7 +378,7 @@
           if (d.netAmount != null && d.feeAmount != null) {
             el.errorFeesDetail.textContent =
               `Abbiamo rilevato un pagamento con commissioni PayPal (${formatEur(d.feeAmount)} trattenuti, netto ricevuto ${formatEur(d.netAmount)} invece di ${formatEur(state.registration.totalEur)}). ` +
-              `I pagamenti inviati come "Beni e Servizi" non vengono accettati: sono validi solo i pagamenti "Amici e Familiari".`;
+              `I pagamenti inviati come "Beni e Servizi" vengono rifiutati: sono validi solo i pagamenti "Amici e Familiari".`;
           }
           el.whatsappFeesBtn.href = buildWhatsAppUrl('FEES_NOT_ALLOWED');
           el.errorFees.classList.remove('hidden');
@@ -340,33 +391,30 @@
       }
 
       el.whatsappHelpBtn.href = buildWhatsAppUrl('NOT_FOUND');
-      el.errorNotFound.classList.remove('hidden');
       if (lastResult && !lastResult.ok && lastResult.message) {
-        el.errorNotFound.querySelector('p').textContent = lastResult.message;
+        el.errorNotFoundText.textContent = lastResult.message;
       }
+      el.errorNotFound.classList.remove('hidden');
     } catch (_) {
       el.whatsappHelpBtn.href = buildWhatsAppUrl('NOT_FOUND');
       el.errorNotFound.classList.remove('hidden');
     } finally {
       el.verifyProgress.classList.add('hidden');
+      el.verifyProgressBar.style.width = '28%';
       el.verifyBtn.disabled = false;
       el.retryVerifyBtn.disabled = false;
     }
   }
 
   // Event listeners
-  el.addParticipantBtn.addEventListener('click', () => {
-    if (state.participants.length >= cfg.maxParticipants) return;
-    state.participants.push({ nome: '', cognome: '', email: '' });
-    saveState();
-    renderParticipants();
-  });
+  el.qtyPlusBtn.addEventListener('click', addParticipant);
+  el.addParticipantBtn.addEventListener('click', addParticipant);
+  el.qtyMinusBtn.addEventListener('click', () => removeParticipant(state.participants.length - 1));
 
   el.form.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearStep1Error();
 
-    // Validazione client rapida
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const seen = new Set();
     const cleaned = [];
@@ -377,16 +425,20 @@
       const cognome = (p.cognome || '').trim();
       const email = (p.email || '').trim().toLowerCase();
 
-      if (nome.length < 2 || cognome.length < 2) {
-        showStep1Error(`Inserisci nome e cognome validi per la Persona ${i + 1}.`);
+      if (nome.length < 2) {
+        showStep1Error(`Inserisci il nome per il Partecipante ${i + 1}.`, `nome-${i}`);
+        return;
+      }
+      if (cognome.length < 2) {
+        showStep1Error(`Inserisci il cognome per il Partecipante ${i + 1}.`, `cognome-${i}`);
         return;
       }
       if (!emailRegex.test(email)) {
-        showStep1Error(`Inserisci un'email valida per ${nome} ${cognome}.`);
+        showStep1Error(`Inserisci un'email valida per ${nome} ${cognome}.`, `email-${i}`);
         return;
       }
       if (seen.has(email)) {
-        showStep1Error(`L'email ${email} è inserita più volte.`);
+        showStep1Error(`L'email ${email} è inserita più volte.`, `email-${i}`);
         return;
       }
       seen.add(email);
@@ -394,7 +446,8 @@
     }
 
     el.continueBtn.disabled = true;
-    el.continueBtn.textContent = 'Preparazione pagamento...';
+    const labelSpan = el.continueBtn.querySelector('.btn-label');
+    if (labelSpan) labelSpan.textContent = 'Preparazione pagamento...';
 
     try {
       const res = await apiCall('register', { participants: cleaned });
@@ -417,7 +470,7 @@
       showStep1Error('Errore di connessione. Riprova tra qualche secondo.');
     } finally {
       el.continueBtn.disabled = false;
-      el.continueBtn.textContent = 'Procedi al pagamento';
+      if (labelSpan) labelSpan.textContent = 'Procedi al pagamento';
     }
   });
 
@@ -434,19 +487,17 @@
       document.execCommand('copy');
       document.body.removeChild(tmp);
     }
-    const prev = el.copyCausaleBtn.textContent;
-    el.copyCausaleBtn.textContent = 'Copiata!';
+    el.copyCausaleBtn.classList.add('copied');
+    el.copyCausaleLabel.textContent = 'Copiata!';
     setTimeout(() => {
-      el.copyCausaleBtn.textContent = prev;
+      el.copyCausaleBtn.classList.remove('copied');
+      el.copyCausaleLabel.textContent = 'Copia';
     }, 2000);
   });
 
   el.verifyBtn.addEventListener('click', runVerificationWithAutoRetry);
   el.retryVerifyBtn.addEventListener('click', runVerificationWithAutoRetry);
-
-  el.backToStep1Btn.addEventListener('click', () => {
-    showStep(1);
-  });
+  el.backToStep1Btn.addEventListener('click', () => showStep(1));
 
   el.newRegistrationBtn.addEventListener('click', () => {
     clearState();
@@ -457,6 +508,27 @@
     };
     renderParticipants();
     showStep(1);
+  });
+
+  // Modal locandina
+  function openPosterModal() {
+    el.posterModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePosterModal() {
+    el.posterModal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  el.openPosterBtn.addEventListener('click', openPosterModal);
+  el.closePosterBtn.addEventListener('click', closePosterModal);
+  el.posterModal.addEventListener('click', (e) => {
+    if (e.target === el.posterModal) closePosterModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !el.posterModal.classList.contains('hidden')) {
+      closePosterModal();
+    }
   });
 
   // Inizializzazione

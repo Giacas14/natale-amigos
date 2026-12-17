@@ -2,185 +2,354 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Natale Amigos — Iscrizione Festa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBEB01" />
+  <title>Natale con gli Amigos — Iscrizione 26.12.26</title>
+  <meta
+    name="description"
+    content="Iscrizione ufficiale per Natale con gli Amigos — Santo Stefano 26.12.26 dalle 23:59. Solo 100 posti, quota 20 € a persona."
+  />
+
+  <!-- Anteprima WhatsApp / Instagram -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Natale con gli Amigos — 26.12.26" />
+  <meta
+    property="og:description"
+    content="Santo Stefano dalle 23:59 · Solo 100 posti · Quota 20 € a persona. Prenota il tuo ingresso!"
+  />
+  <meta
+    property="og:image"
+    content="https://giacas14.github.io/natale-amigos/assets/og-natale-amigos.jpg"
+  />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
+
+  <!-- Tipografia coerente con la locandina Natale con gli Amigos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@600;700&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="header">
-      <p class="eyebrow">Festa Natale Amigos</p>
-      <h1>Iscrizione alla Festa</h1>
-      <p class="subtitle">Quota di partecipazione: <strong>20 € a persona</strong></p>
+  <div class="alpine-backdrop" aria-hidden="true"></div>
+
+  <main class="page-shell">
+    <!-- HERO EDITORIALE NATALE CON GLI AMIGOS -->
+    <header class="hero">
+      <div class="mascots-stage">
+        <img
+          src="assets/funghetti.webp"
+          alt="I tre funghetti gialli Amigos con cappelli di Natale"
+          class="mascots-img"
+          width="420"
+          height="185"
+        />
+      </div>
+
+      <h1 class="brand-lockup" aria-label="Natale con gli Amigos">
+        <span class="lockup-top">
+          <span class="lockup-script">Natale</span>
+          <span class="lockup-sub">CON GLI</span>
+        </span>
+        <span class="lockup-main">AMIGOS</span>
+      </h1>
+
+      <div class="event-ribbon" role="region" aria-label="Dettagli evento">
+        <span class="ribbon-item">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          <strong>26.12.26</strong> · 23:59
+        </span>
+        <span class="ribbon-sep" aria-hidden="true"></span>
+        <span class="ribbon-item"><strong>100</strong> posti</span>
+        <span class="ribbon-sep" aria-hidden="true"></span>
+        <span class="ribbon-item ribbon-price">20 €</span>
+        <button type="button" id="open-poster-btn" class="ribbon-poster-btn" aria-haspopup="dialog">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="m21 15-5-5L5 21" />
+          </svg>
+          Locandina
+        </button>
+      </div>
     </header>
 
-    <nav class="stepper" aria-label="Avanzamento iscrizione">
-      <div class="step active" id="stepper-1">
-        <span class="step-num">1</span>
-        <span class="step-label">Dati</span>
-      </div>
-      <div class="step-line"></div>
-      <div class="step" id="stepper-2">
-        <span class="step-num">2</span>
-        <span class="step-label">Pagamento</span>
-      </div>
-      <div class="step-line"></div>
-      <div class="step" id="stepper-3">
-        <span class="step-num">3</span>
-        <span class="step-label">Conferma</span>
-      </div>
-    </nav>
-
-    <!-- STEP 1: DATI PARTECIPANTI -->
-    <section id="view-step-1" class="card">
-      <h2>Chi partecipa?</h2>
-      <p class="helper-text">
-        Inserisci i dati di chi vuole iscriversi. Puoi aggiungere più persone e pagare in un'unica volta.
-      </p>
-
-      <form id="registration-form" novalidate>
-        <div id="participants-list" class="participants-list"></div>
-
-        <button type="button" id="add-participant-btn" class="btn btn-secondary btn-full">
-          + Aggiungi un'altra persona
-        </button>
-
-        <div class="summary-bar" aria-live="polite">
-          <div>
-            <span id="summary-count">1 persona</span>
-            <span class="dot">·</span>
-            <span>20 € cad.</span>
+    <!-- BIGLIETTO / CARD PRINCIPALE -->
+    <section class="ticket-sheet" aria-label="Modulo di iscrizione">
+      <!-- TOP BAR GIALLO AMIGOS CON STEPPER -->
+      <div class="ticket-top-band">
+        <nav class="stepper" aria-label="Avanzamento iscrizione">
+          <div class="step active" id="stepper-1">
+            <span class="step-circle">1</span>
+            <span class="step-label">Dati</span>
           </div>
-          <strong id="summary-total">20 €</strong>
-        </div>
-
-        <div id="step1-error" class="alert alert-error hidden" role="alert"></div>
-
-        <button type="submit" id="continue-btn" class="btn btn-primary btn-full">
-          Procedi al pagamento
-        </button>
-      </form>
-    </section>
-
-    <!-- STEP 2: PAGAMENTO PAYPAL E VERIFICA -->
-    <section id="view-step-2" class="card hidden">
-      <div class="step2-header">
-        <h2>Completa il pagamento</h2>
-        <span class="badge" id="group-badge">GRP-0000</span>
+          <div class="step-connector" aria-hidden="true"></div>
+          <div class="step" id="stepper-2">
+            <span class="step-circle">2</span>
+            <span class="step-label">PayPal</span>
+          </div>
+          <div class="step-connector" aria-hidden="true"></div>
+          <div class="step" id="stepper-3">
+            <span class="step-circle">3</span>
+            <span class="step-label">Conferma</span>
+          </div>
+        </nav>
       </div>
 
-      <div class="payment-summary">
-        <div class="payment-row">
-          <span>Partecipanti</span>
-          <strong id="pay-count">1 persona</strong>
+      <!-- STEP 1: CHI PARTECIPA -->
+      <div id="view-step-1" class="ticket-body">
+        <div class="section-head">
+          <div>
+            <h2>Chi partecipa?</h2>
+            <p class="helper-text">Iscrivi te stesso o il tuo gruppo in un'unica volta.</p>
+          </div>
+
+          <div class="qty-stepper" role="group" aria-label="Numero partecipanti">
+            <button type="button" id="qty-minus-btn" class="qty-btn" aria-label="Rimuovi una persona">−</button>
+            <span id="qty-value" class="qty-value" aria-live="polite">1</span>
+            <button type="button" id="qty-plus-btn" class="qty-btn" aria-label="Aggiungi una persona">+</button>
+          </div>
         </div>
-        <div class="payment-row total-row">
-          <span>Totale esatto da inviare</span>
-          <strong id="pay-total">20,00 €</strong>
-        </div>
-        <ul id="pay-participants-list" class="mini-list"></ul>
+
+        <form id="registration-form" novalidate>
+          <div id="participants-list" class="participants-list"></div>
+
+          <button type="button" id="add-participant-btn" class="btn-add-ghost">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Aggiungi un'altra persona
+          </button>
+
+          <div id="step1-error" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="ticket-divider" aria-hidden="true">
+            <span class="divider-line"></span>
+            <span class="divider-star">★</span>
+            <span class="divider-line"></span>
+          </div>
+
+          <div class="checkout-footer">
+            <div class="total-recap" aria-live="polite">
+              <span class="total-meta">
+                <span id="summary-count">1 persona</span> · 20 € cad.
+              </span>
+              <strong id="summary-total" class="total-figure">20 €</strong>
+            </div>
+
+            <button type="submit" id="continue-btn" class="btn btn-amigos btn-full">
+              <span class="btn-label">Procedi al pagamento</span>
+              <svg class="icon-sm btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </form>
       </div>
 
-      <div class="instruction-box">
-        <h3>1. Copia la causale (obbligatoria)</h3>
-        <p class="helper-text">
-          La verifica controlla <strong>solo i nomi scritti nella nota/causale PayPal</strong>. Copiala qui e incollala nella nota prima di inviare il pagamento:
-        </p>
-        <div class="causale-row">
-          <code id="causale-text" class="causale-code"></code>
-          <button type="button" id="copy-causale-btn" class="btn btn-outline">
-            Copia causale
+      <!-- STEP 2: PAGAMENTO PAYPAL & VERIFICA -->
+      <div id="view-step-2" class="ticket-body hidden">
+        <div class="step2-head">
+          <div>
+            <h2>Completa il pagamento</h2>
+            <p class="helper-text">Segui i 3 passaggi qui sotto per confermare subito il posto.</p>
+          </div>
+          <span class="group-tag" id="group-badge">GRP-0000</span>
+        </div>
+
+        <!-- RIEPILOGO COMPATTO -->
+        <div class="recap-strip">
+          <div class="recap-strip-top">
+            <span id="pay-count" class="recap-count">1 persona</span>
+            <strong id="pay-total" class="recap-amount">20,00 €</strong>
+          </div>
+          <ul id="pay-participants-list" class="guest-chips" aria-label="Partecipanti nel gruppo"></ul>
+        </div>
+
+        <!-- PASSO 1: COPIA CAUSALE -->
+        <div class="action-block">
+          <div class="action-step-title">
+            <span class="mini-num">1</span>
+            <h3>Copia la causale (obbligatoria)</h3>
+          </div>
+          <p class="action-desc">
+            La verifica controlla <strong>solo i nomi scritti nella nota PayPal</strong>. Copiala e incollala prima di inviare.
+          </p>
+          <div class="causale-bar">
+            <code id="causale-text" class="causale-value"></code>
+            <button type="button" id="copy-causale-btn" class="btn-copy">
+              <svg class="icon-xs copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copy-causale-label">Copia</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- REGOLA AMICI E FAMILIARI -->
+        <div class="notice-friends" role="note">
+          <svg class="icon-md notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+          </svg>
+          <div>
+            <strong>Seleziona "Amici e Familiari" su PayPal</strong>
+            <p>
+              Invia esattamente <strong id="warn-total">20,00 €</strong> senza commissioni. I pagamenti <em>"Beni e Servizi"</em> vengono rifiutati in automatico.
+            </p>
+          </div>
+        </div>
+
+        <div class="ticket-divider" aria-hidden="true">
+          <span class="divider-line"></span>
+          <span class="divider-star">★</span>
+          <span class="divider-line"></span>
+        </div>
+
+        <!-- PASSO 2 & 3: BOTTONI PAGAMENTO E VERIFICA -->
+        <div class="cta-stack">
+          <a
+            id="paypal-link-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-paypal btn-full"
+          >
+            <svg class="icon-md" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"/>
+            </svg>
+            <span>2. Paga <span id="paypal-btn-amount">20 €</span> con PayPal</span>
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+              <path d="M7 17 17 7M7 7h10v10" />
+            </svg>
+          </a>
+
+          <button type="button" id="verify-btn" class="btn btn-amigos btn-full">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span>3. Ho pagato — Verifica iscrizione</span>
           </button>
         </div>
-      </div>
 
-      <div class="alert alert-warning" role="note">
-        <strong>Importante — Seleziona "Amici e Familiari":</strong>
-        invia esattamente <strong id="warn-total">20,00 €</strong> come <strong>Amici e Familiari</strong> (senza commissioni). I pagamenti inviati come <em>"Beni e Servizi"</em> vengono rifiutati automaticamente.
-      </div>
+        <!-- PROGRESSO VERIFICA -->
+        <div id="verify-progress" class="progress-panel hidden" aria-live="polite">
+          <div class="progress-row">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="verify-progress-text">Verifica pagamento in corso...</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="verify-progress-bar" class="progress-fill"></div>
+          </div>
+        </div>
 
-      <div class="actions-stack">
-        <a
-          id="paypal-link-btn"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-paypal btn-full"
-        >
-          2. Paga <span id="paypal-btn-amount">20 €</span> con PayPal
-        </a>
+        <!-- ERRORE ESPLICITO: BENI E SERVIZI -->
+        <div id="error-fees" class="alert alert-error hidden" role="alert">
+          <div class="alert-title">Pagamento rifiutato — Hai scelto "Beni e Servizi"</div>
+          <p id="error-fees-detail">
+            Abbiamo rilevato il pagamento, ma è stato inviato come "Beni e Servizi" con commissioni PayPal anziché "Amici e Familiari". L'iscrizione non può essere completata automaticamente.
+          </p>
+          <p class="alert-cta-note">Scrivici subito su WhatsApp per sistemare la situazione:</p>
+          <div class="error-actions">
+            <a id="whatsapp-fees-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.22-3.74.98 1-3.64-.24-.37a9.87 9.87 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7.01c0 5.46-4.45 9.87-9.9 9.87Zm5.43-7.4c-.3-.15-1.76-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.08-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/>
+              </svg>
+              <span>Contatta assistenza WhatsApp</span>
+            </a>
+          </div>
+        </div>
 
-        <button type="button" id="verify-btn" class="btn btn-success btn-full">
-          3. Ho pagato — Verifica iscrizione
+        <!-- ERRORE GENERICO: NON TROVATO -->
+        <div id="error-not-found" class="alert alert-error hidden" role="alert">
+          <div class="alert-title">Il pagamento non risulta ancora completato</div>
+          <p id="error-not-found-text">
+            Non abbiamo trovato un pagamento valido da <strong id="err-expected-total">20,00 €</strong> con tutti i nomi nella causale.
+            Se hai appena pagato attendi 30 secondi e premi <em>Riprova</em>; se sei sicuro di aver pagato contatta pure la nostra assistenza:
+          </p>
+          <div class="error-actions">
+            <button type="button" id="retry-verify-btn" class="btn btn-outline-ink btn-full">
+              Riprova verifica
+            </button>
+            <a id="whatsapp-help-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.22-3.74.98 1-3.64-.24-.37a9.87 9.87 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7.01c0 5.46-4.45 9.87-9.9 9.87Zm5.43-7.4c-.3-.15-1.76-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.08-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/>
+              </svg>
+              <span>Contatta assistenza WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <button type="button" id="back-to-step1-btn" class="btn-back-link">
+          ← Modifica i dati dei partecipanti
         </button>
       </div>
 
-      <div id="verify-progress" class="progress-box hidden" aria-live="polite">
-        <span class="spinner" aria-hidden="true"></span>
-        <span id="verify-progress-text">Verifica pagamento in corso...</span>
-      </div>
-
-      <!-- ERRORE SPECIFICO: BENI E SERVIZI -->
-      <div id="error-fees" class="alert alert-error hidden" role="alert">
-        <strong>Pagamento rifiutato: selezionato "Beni e Servizi"</strong>
-        <p id="error-fees-detail">
-          Abbiamo rilevato il pagamento, ma è stato inviato come "Beni e Servizi" con commissioni PayPal invece di "Amici e Familiari". Per questo l'iscrizione non può essere confermata automaticamente.
-        </p>
-        <p>Contatta la nostra assistenza su WhatsApp per risolvere subito:</p>
-        <div class="error-actions">
-          <a id="whatsapp-fees-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full">
-            Contatta assistenza su WhatsApp
-          </a>
+      <!-- STEP 3: CONFERMA FINALE -->
+      <div id="view-step-3" class="ticket-body hidden">
+        <div class="confirmed-hero">
+          <div class="verified-seal" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </div>
+          <h2>Sei dentro!</h2>
+          <p class="helper-text">
+            Pagamento di <strong id="confirmed-total">20,00 €</strong> verificato. Tutte le info in privato — ci vediamo il <strong>26.12.26</strong>!
+          </p>
         </div>
-      </div>
 
-      <!-- ERRORE GENERICO: PAGAMENTO NON TROVATO -->
-      <div id="error-not-found" class="alert alert-error hidden" role="alert">
-        <strong>Il pagamento non risulta completato</strong>
-        <p>
-          Non abbiamo ancora trovato un pagamento valido da <strong id="err-expected-total">20,00 €</strong> con tutti i nomi nella causale.
-          Se hai appena pagato attendi 30 secondi e clicca <em>Riprova verifica</em>; se sei sicuro di aver pagato correttamente contatta pure la nostra assistenza:
-        </p>
-        <div class="error-actions">
-          <button type="button" id="retry-verify-btn" class="btn btn-outline btn-full">
-            Riprova verifica
-          </button>
-          <a id="whatsapp-help-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full">
-            Contatta assistenza su WhatsApp
-          </a>
+        <div class="confirmed-pass">
+          <div class="pass-row">
+            <span>Codice prenotazione</span>
+            <strong id="confirmed-group-id" class="mono">GRP-0000</strong>
+          </div>
+          <div class="pass-row">
+            <span>Evento</span>
+            <strong>Santo Stefano · 26.12.26 · 23:59</strong>
+          </div>
+          <div class="pass-row">
+            <span>Lineup</span>
+            <strong>Reale · Seclì · Janvee</strong>
+          </div>
+          <div class="pass-row">
+            <span>Partecipanti confermati</span>
+            <strong id="confirmed-count">1</strong>
+          </div>
+          <ul id="confirmed-list" class="confirmed-guests"></ul>
         </div>
-      </div>
 
-      <button type="button" id="back-to-step1-btn" class="btn btn-link">
-        ← Modifica i dati dei partecipanti
-      </button>
+        <button type="button" id="new-registration-btn" class="btn btn-outline-ink btn-full">
+          Iscrivi altre persone
+        </button>
+      </div>
     </section>
 
-    <!-- STEP 3: CONFERMA -->
-    <section id="view-step-3" class="card hidden">
-      <div class="success-icon" aria-hidden="true">✓</div>
-      <h2 class="center">Iscrizione completata!</h2>
-      <p class="center helper-text">
-        Il pagamento di <strong id="confirmed-total">20,00 €</strong> è stato verificato con successo. Ci vediamo alla festa!
-      </p>
-
-      <div class="payment-summary">
-        <div class="payment-row">
-          <span>Codice gruppo</span>
-          <strong id="confirmed-group-id">GRP-0000</strong>
-        </div>
-        <div class="payment-row">
-          <span>Partecipanti confermati</span>
-          <strong id="confirmed-count">1</strong>
-        </div>
-        <ul id="confirmed-list" class="mini-list"></ul>
-      </div>
-
-      <button type="button" id="new-registration-btn" class="btn btn-secondary btn-full">
-        Nuova iscrizione
-      </button>
-    </section>
+    <footer class="page-footer">
+      <p>Edizione Speciales · Solo se sei un Amigo stretto</p>
+    </footer>
   </main>
+
+  <!-- MODAL LOCANDINA -->
+  <div id="poster-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="poster-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-bar">
+        <span id="poster-modal-title">Natale con gli Amigos · 26.12.26</span>
+        <button type="button" id="close-poster-btn" class="modal-close" aria-label="Chiudi locandina">✕</button>
+      </div>
+      <img
+        src="assets/locandina.webp"
+        alt="Locandina ufficiale Natale con gli Amigos - Santo Stefano 26.12.26"
+        class="modal-poster-img"
+      />
+    </div>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
