@@ -45,6 +45,8 @@
     warnTotal: document.getElementById('warn-total'),
     paypalLinkBtn: document.getElementById('paypal-link-btn'),
     paypalBtnAmount: document.getElementById('paypal-btn-amount'),
+    paypalHandleText: document.getElementById('paypal-handle-text'),
+    copyHandleBtn: document.getElementById('copy-handle-btn'),
     verifyBtn: document.getElementById('verify-btn'),
     verifyProgress: document.getElementById('verify-progress'),
     verifyProgressText: document.getElementById('verify-progress-text'),
@@ -295,14 +297,9 @@
       /^https?:\/\/(?:www\.)?paypal\.me\//i,
       'https://www.paypal.com/paypalme/'
     );
-    if (/Android/i.test(navigator.userAgent) && canonicalPayPalUrl.startsWith('https://')) {
-      const hostAndPath = canonicalPayPalUrl.replace(/^https:\/\//i, '');
-      el.paypalLinkBtn.href =
-        `intent://${hostAndPath}#Intent;scheme=https;action=android.intent.action.VIEW;` +
-        `package=com.paypal.android.p2pmobile;` +
-        `S.browser_fallback_url=${encodeURIComponent(canonicalPayPalUrl)};end`;
-    } else {
-      el.paypalLinkBtn.href = canonicalPayPalUrl;
+    el.paypalLinkBtn.href = canonicalPayPalUrl;
+    if (el.paypalHandleText) {
+      el.paypalHandleText.textContent = `@${reg.paypalAccount || 'FactotumFriends'}`;
     }
 
     el.payParticipantsList.innerHTML = '';
@@ -520,6 +517,29 @@
       el.copyCausaleLabel.textContent = 'Copia';
     }, 2000);
   });
+
+  if (el.copyHandleBtn) {
+    el.copyHandleBtn.addEventListener('click', async () => {
+      if (!state.registration) return;
+      const handle = `@${state.registration.paypalAccount || 'FactotumFriends'}`;
+      try {
+        await navigator.clipboard.writeText(handle);
+      } catch (_) {
+        const tmp = document.createElement('textarea');
+        tmp.value = handle;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+      }
+      el.copyHandleBtn.classList.add('copied');
+      el.copyHandleBtn.textContent = 'Copiato!';
+      setTimeout(() => {
+        el.copyHandleBtn.classList.remove('copied');
+        el.copyHandleBtn.textContent = 'Copia';
+      }, 2000);
+    });
+  }
 
   el.verifyBtn.addEventListener('click', runVerificationWithAutoRetry);
   el.retryVerifyBtn.addEventListener('click', runVerificationWithAutoRetry);
