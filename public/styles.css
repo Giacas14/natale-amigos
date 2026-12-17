@@ -286,6 +286,7 @@ body {
 
 /* ==================== TICKET SHEET ==================== */
 .ticket-sheet {
+  scroll-margin-top: 14px;
   background: var(--snow);
   border: 2px solid var(--ink);
   border-radius: var(--radius-sheet);
