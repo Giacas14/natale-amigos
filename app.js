@@ -36,7 +36,6 @@
     step1Error: document.getElementById('step1-error'),
     continueBtn: document.getElementById('continue-btn'),
 
-    groupBadge: document.getElementById('group-badge'),
     payCount: document.getElementById('pay-count'),
     payTotal: document.getElementById('pay-total'),
     payParticipantsList: document.getElementById('pay-participants-list'),
@@ -61,7 +60,6 @@
     backToStep1Btn: document.getElementById('back-to-step1-btn'),
 
     confirmedTotal: document.getElementById('confirmed-total'),
-    confirmedGroupId: document.getElementById('confirmed-group-id'),
     confirmedCount: document.getElementById('confirmed-count'),
     confirmedList: document.getElementById('confirmed-list'),
     newRegistrationBtn: document.getElementById('new-registration-btn'),
@@ -129,9 +127,9 @@
     const names = reg.participants.map((p) => `${p.nome} ${p.cognome} (${p.email})`).join(', ');
     let text;
     if (reason === 'FEES_NOT_ALLOWED') {
-      text = `Ciao! Ho inviato ${formatEur(reg.totalEur)} su PayPal (${reg.paypalAccount}) per Natale con gli Amigos ma ho selezionato "Beni e Servizi" per errore. Codice: ${reg.groupId}. Partecipanti: ${names}`;
+      text = `Ciao! Ho inviato ${formatEur(reg.totalEur)} su PayPal (${reg.paypalAccount}) per Natale con gli Amigos ma ho selezionato "Beni e Servizi" per errore. Partecipanti: ${names}`;
     } else {
-      text = `Ciao! Ho pagato ${formatEur(reg.totalEur)} su PayPal (${reg.paypalAccount}) per Natale con gli Amigos ma il sistema non ha trovato il pagamento. Codice: ${reg.groupId}. Causale: "${reg.suggestedCausale}". Partecipanti: ${names}`;
+      text = `Ciao! Ho pagato ${formatEur(reg.totalEur)} su PayPal (${reg.paypalAccount}) per Natale con gli Amigos ma il sistema non ha trovato il pagamento. Causale: "${reg.suggestedCausale}". Partecipanti: ${names}`;
     }
     return `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(text)}`;
   }
@@ -277,7 +275,6 @@
     const reg = state.registration;
     const n = reg.participants.length;
     const drinks = n * 2;
-    el.groupBadge.textContent = reg.groupId;
     el.payCount.textContent =
       n === 1 ? `1 persona · ${drinks} drink` : `${n} persone · ${drinks} drink`;
     el.payTotal.textContent = formatEur(reg.totalEur);
@@ -302,7 +299,6 @@
   function renderStep3() {
     const reg = state.registration;
     el.confirmedTotal.textContent = formatEur(reg.totalEur);
-    el.confirmedGroupId.textContent = reg.groupId;
     el.confirmedCount.textContent = String(reg.participants.length);
 
     el.confirmedList.innerHTML = '';
