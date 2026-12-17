@@ -126,7 +126,7 @@ Tariffa: €0,00 EUR
     assert.equal(reg2.paypalAccount, 'AmigosParty');
     assert.equal(reg2.paypalUrl, 'https://www.paypal.me/AmigosParty/20EUR');
 
-    // 7. Re-iscrizione con email già confermata bloccata (409)
+    // 7. Re-iscrizione con email già confermata bloccata (409 - Mail già utilizzata)
     const dupRes = await fetch(`${baseUrl}/api/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -135,6 +135,20 @@ Tariffa: €0,00 EUR
       }),
     });
     assert.equal(dupRes.status, 409);
+    const dupBody = await dupRes.json();
+    assert.match(dupBody.message, /Mail già utilizzata/i);
+
+    // 8. Re-iscrizione con email già presente come IN_ATTESA (Luca) bloccata (409 - Mail già utilizzata)
+    const dupPendingRes = await fetch(`${baseUrl}/api/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        participants: [{ nome: 'Luca', cognome: 'Verdi', email: 'luca@test.it' }],
+      }),
+    });
+    assert.equal(dupPendingRes.status, 409);
+    const dupPendingBody = await dupPendingRes.json();
+    assert.match(dupPendingBody.message, /Mail già utilizzata/i);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

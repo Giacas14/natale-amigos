@@ -235,35 +235,55 @@ function handleRegister(payload) {
   }
 
   var participants = check.participants;
+  var previousGroupId = String(payload.previousGroupId || '').trim();
   var sheet = getIscrittiSheet();
   var rows = sheet.getDataRange().getValues();
 
   var existingGroupIds = {};
-  var confirmedEmails = {};
+  var usedEmails = {};
+  var previousPendingRowIndices = [];
+
   for (var i = 1; i < rows.length; i++) {
-    var gid = String(rows[i][COL.GROUP_ID] || '');
+    var gid = String(rows[i][COL.GROUP_ID] || '').trim();
+    var st = String(rows[i][COL.STATUS] || '').trim();
+    var em = String(rows[i][COL.EMAIL] || '').trim().toLowerCase();
+
     if (gid) existingGroupIds[gid] = true;
-    if (String(rows[i][COL.STATUS] || '') === 'CONFERMATO') {
-      var em = String(rows[i][COL.EMAIL] || '').trim().toLowerCase();
-      if (em) confirmedEmails[em] = true;
+
+    // Se l'utente sta modificando la propria sessione IN_ATTESA corrente,
+    // sostituisce le sue vecchie righe invece di crearne di duplicate
+    if (previousGroupId && gid === previousGroupId && st === 'IN_ATTESA') {
+      previousPendingRowIndices.push(i + 1);
+      continue;
+    }
+
+    if (em) {
+      usedEmails[em] = true;
     }
   }
 
-  // Blocca se una delle email è già confermata (evita doppi pagamenti)
-  var alreadyConfirmed = [];
+  // Blocca se una delle email è già stata usata (IN_ATTESA o CONFERMATO)
+  var alreadyUsed = [];
   for (var j = 0; j < participants.length; j++) {
-    if (confirmedEmails[participants[j].email]) {
-      alreadyConfirmed.push(participants[j].email);
+    if (usedEmails[participants[j].email]) {
+      alreadyUsed.push(participants[j].email);
     }
   }
-  if (alreadyConfirmed.length > 0) {
+  if (alreadyUsed.length > 0) {
     return {
       ok: false,
-      error: 'ALREADY_CONFIRMED',
-      alreadyConfirmedEmails: alreadyConfirmed,
+      error: 'EMAIL_ALREADY_USED',
+      alreadyUsedEmails: alreadyUsed,
       message:
-        'Risulta già un\'iscrizione confermata per: ' + alreadyConfirmed.join(', ') + '.',
+        alreadyUsed.length === 1
+          ? 'Mail già utilizzata: ' + alreadyUsed[0] + '.'
+          : 'Mail già utilizzate: ' + alreadyUsed.join(', ') + '.',
     };
+  }
+
+  // Elimina le vecchie righe IN_ATTESA della sessione corrente (dal basso verso l'alto)
+  for (var d = previousPendingRowIndices.length - 1; d >= 0; d--) {
+    sheet.deleteRow(previousPendingRowIndices[d]);
   }
 
   var groupId = generateUniqueGroupId(existingGroupIds);

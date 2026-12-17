@@ -152,17 +152,39 @@ function createApp(options = {}) {
       });
     }
 
+    const previousGroupId = String(req.body?.previousGroupId || '').trim();
+
     if (mockMode) {
+      const usedEmails = new Set(mockState.confirmedEmails);
+      for (const [gid, g] of mockState.groups.entries()) {
+        if (previousGroupId && gid === previousGroupId && g.status === 'IN_ATTESA') {
+          continue;
+        }
+        for (const p of g.participants) {
+          usedEmails.add(p.email);
+        }
+      }
+
       const already = check.participants
-        .filter((p) => mockState.confirmedEmails.has(p.email))
+        .filter((p) => usedEmails.has(p.email))
         .map((p) => p.email);
       if (already.length > 0) {
         return res.status(409).json({
           ok: false,
-          error: 'ALREADY_CONFIRMED',
-          alreadyConfirmedEmails: already,
-          message: `Risulta già un'iscrizione confermata per: ${already.join(', ')}.`,
+          error: 'EMAIL_ALREADY_USED',
+          alreadyUsedEmails: already,
+          message:
+            already.length === 1
+              ? `Mail già utilizzata: ${already[0]}.`
+              : `Mail già utilizzate: ${already.join(', ')}.`,
         });
+      }
+
+      if (previousGroupId) {
+        const prev = mockState.groups.get(previousGroupId);
+        if (prev && prev.status === 'IN_ATTESA') {
+          mockState.groups.delete(previousGroupId);
+        }
       }
 
       const groupId = `GRP-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -206,8 +228,13 @@ function createApp(options = {}) {
       const result = await callAppsScript({
         action: 'register',
         participants: check.participants,
+        previousGroupId,
       });
-      const statusCode = result.ok ? 200 : result.error === 'ALREADY_CONFIRMED' ? 409 : 400;
+      const statusCode = result.ok
+        ? 200
+        : result.error === 'EMAIL_ALREADY_USED' || result.error === 'ALREADY_CONFIRMED'
+          ? 409
+          : 400;
       return res.status(statusCode).json(result);
     } catch (err) {
       return res.status(502).json({
