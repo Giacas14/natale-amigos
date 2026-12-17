@@ -653,6 +653,8 @@ body {
   letter-spacing: -0.02em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: linear-gradient(180deg, transparent 56%, var(--amigos-yellow) 56%);
   padding: 0 8px;
   border-radius: 4px;
@@ -812,6 +814,8 @@ body {
   font-size: 1.35rem;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .guest-chips {
