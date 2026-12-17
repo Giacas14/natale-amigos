@@ -32,7 +32,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@600;700&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <div class="alpine-backdrop" aria-hidden="true"></div>
@@ -217,6 +217,8 @@
           <a
             id="paypal-link-btn"
             href="#"
+            target="_blank"
+            rel="noopener noreferrer"
             class="btn btn-paypal btn-full"
           >
             <svg class="icon-md" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -227,6 +229,11 @@
               <path d="M7 17 17 7M7 7h10v10" />
             </svg>
           </a>
+
+          <div class="paypal-manual-hint">
+            <span>Non si apre l'app? Invia da PayPal a <strong id="paypal-handle-text" class="mono">@FactotumFriends</strong></span>
+            <button type="button" id="copy-handle-btn" class="btn-copy-mini">Copia</button>
+          </div>
 
           <button type="button" id="verify-btn" class="btn btn-amigos btn-full">
             <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
@@ -346,7 +353,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="config.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
