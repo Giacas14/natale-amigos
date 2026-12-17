@@ -291,7 +291,10 @@
     el.errExpectedTotal.textContent = formatEur(reg.totalEur);
     el.paypalBtnAmount.textContent = `${reg.totalEur} €`;
     el.causaleText.textContent = reg.suggestedCausale;
-    el.paypalLinkBtn.href = reg.paypalUrl;
+    el.paypalLinkBtn.href = String(reg.paypalUrl || '').replace(
+      /^https?:\/\/(?:www\.)?paypal\.me\//i,
+      'https://www.paypal.com/paypalme/'
+    );
 
     el.payParticipantsList.innerHTML = '';
     reg.participants.forEach((p) => {
